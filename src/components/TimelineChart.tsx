@@ -472,11 +472,20 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
   }, [scrubStep]);
 
   const firstShown = people.length > 0 ? safeFirst + 1 : 0;
-  const lastShown = safeFirst + shownRows.length;
 
   return (
     <div className="timeline-chart" ref={boxRef}>
       <div className="chart-toolbar">
+        <div className="chart-head">
+          <span className="chart-hint">
+            <span className="hint-wide">
+              光标拖动平移 · 滚轮缩放 · 点击查看详情
+            </span>
+            <span className="hint-touch">
+              双指拖动平移 · 双指缩放 · 点击查看详情
+            </span>
+          </span>
+        </div>
         <div className="chart-buttons">
           <button type="button" onClick={() => zoomAt(0.8, (domain[0] + domain[1]) / 2)} aria-label="放大时间轴">
             ＋
@@ -488,18 +497,8 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
             复位
           </button>
           <button type="button" onClick={() => setDomain([DATA_MIN, DATA_MAX])}>
-            全史 {formatYear(DATA_MIN)}–{formatYear(DATA_MAX)}
+            全史
           </button>
-        </div>
-        <div className="chart-head">
-          <span className="chart-hint">
-            <span className="hint-wide">
-              人物 {firstShown}–{lastShown} / {people.length} · 视野 {formatYear(domain[0])}–{formatYear(domain[1])} · 光标拖动平移 · 滚轮缩放 · 点击查看详情
-            </span>
-            <span className="hint-touch">
-              人物 {firstShown}–{lastShown} / {people.length} · 视野 {formatYear(domain[0])}–{formatYear(domain[1])} · 双指拖动平移 · 双指缩放 · 点击查看详情
-            </span>
-          </span>
         </div>
       </div>
 

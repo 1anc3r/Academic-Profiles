@@ -59,17 +59,6 @@ export function TimelinePage(): JSX.Element {
 
       <div className="timeline-layout">
         <section className="timeline-main" aria-label="人物时间轴">
-          {/* <div className="chart-head">
-            <span>{filterNote}</span>
-            <span className="chart-hint">
-              <span className="hint-wide">
-                光标拖动平移 · 滚轮缩放 · 点击查看详情
-              </span>
-              <span className="hint-touch">
-                双指拖动平移 · 双指缩放 · 点击查看详情
-              </span>
-            </span>
-          </div> */}
           <TimelineChart people={people} selected={selected} onSelect={setSelected} />
         </section>
 
