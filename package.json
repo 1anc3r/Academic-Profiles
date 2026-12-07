@@ -5,8 +5,9 @@
   "type": "module",
   "description": "学术人物志：把学术人物档案编成可检索、可对照、可沿时间轴与关系网浏览的静态知识地图。",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/build-content.mjs && vite",
     "build": "node scripts/build-content.mjs && node scripts/check-content.mjs && tsc --noEmit && vite build",
+    "content": "node scripts/build-content.mjs",
     "build:content": "node scripts/build-content.mjs",
     "check": "node scripts/build-content.mjs && node scripts/check-content.mjs",
     "typecheck": "tsc --noEmit",
