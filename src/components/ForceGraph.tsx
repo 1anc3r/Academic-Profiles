@@ -330,8 +330,8 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
         </svg>
 
         <div className="graph-hint">
-          <span className="hint-wide">拖动平移 · 滚轮 / 双指缩放 · 点击查看详情</span>
-          <span className="hint-touch">双指拖动 / 捏合缩放 · 单指滑动页面 · 点击查看详情</span>
+          <span className="hint-wide">光标拖动平移 · 滚轮缩放 · 点击查看详情</span>
+          <span className="hint-touch">双指拖动平移 · 双指缩放 · 点击查看详情</span>
         </div>
         <button type="button" className="graph-reset" onClick={resetView}>
           复位

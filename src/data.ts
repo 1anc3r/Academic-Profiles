@@ -50,6 +50,7 @@ export function formatNumber(value: number): string {
 }
 
 export function formatYear(year: number): string {
+  year = Math.trunc(year);
   return year < 0 ? `前${-year}` : String(year);
 }
 

@@ -29,11 +29,11 @@ export function TimelinePage(): JSX.Element {
   const person = selected ? personBySlug.get(selected) : undefined;
   const groupInfo = person ? groupOf(person) : undefined;
   const periodInfo = person ? periodOf(person) : undefined;
-  const filterNote = query.trim()
-    ? `搜索「${query.trim()}」：${people.length} 位人物`
-    : group || period
-      ? `筛选中：${people.length} / ${site.people.length} 位人物`
-      : `全部 ${site.people.length} 位人物`;
+  // const filterNote = query.trim()
+  //   ? `搜索「${query.trim()}」：${people.length} 位人物`
+  //   : group || period
+  //     ? `筛选中：${people.length} / ${site.people.length} 位人物`
+  //     : `全部 ${site.people.length} 位人物`;
 
   return (
     <div className="timeline-page">
@@ -59,15 +59,17 @@ export function TimelinePage(): JSX.Element {
 
       <div className="timeline-layout">
         <section className="timeline-main" aria-label="人物时间轴">
-          <div className="chart-head">
+          {/* <div className="chart-head">
             <span>{filterNote}</span>
             <span className="chart-hint">
               <span className="hint-wide">
-                拖动平移 · 滚轮 / 双指缩放 · 底部滑块横移时间 · 左侧滑块翻人物 · 点击查看详情
+                光标拖动平移 · 滚轮缩放 · 点击查看详情
               </span>
-              <span className="hint-touch">双指拖动图表 · 单指滑动页面 · 底部滑块移时间 · 点击查看详情</span>
+              <span className="hint-touch">
+                双指拖动平移 · 双指缩放 · 点击查看详情
+              </span>
             </span>
-          </div>
+          </div> */}
           <TimelineChart people={people} selected={selected} onSelect={setSelected} />
         </section>
 

@@ -491,9 +491,16 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
             全史 {formatYear(DATA_MIN)}–{formatYear(DATA_MAX)}
           </button>
         </div>
-        <p className="chart-note">
-          人物 {firstShown}–{lastShown} / {people.length} · 视野 {formatYear(domain[0])}–{formatYear(domain[1])}
-        </p>
+        <div className="chart-head">
+          <span className="chart-hint">
+            <span className="hint-wide">
+              人物 {firstShown}–{lastShown} / {people.length} · 视野 {formatYear(domain[0])}–{formatYear(domain[1])} · 光标拖动平移 · 滚轮缩放 · 点击查看详情
+            </span>
+            <span className="hint-touch">
+              人物 {firstShown}–{lastShown} / {people.length} · 视野 {formatYear(domain[0])}–{formatYear(domain[1])} · 双指拖动平移 · 双指缩放 · 点击查看详情
+            </span>
+          </span>
+        </div>
       </div>
 
       <div className="tl-stage">
