@@ -224,6 +224,25 @@ function subPlain(section, keyword) {
     .trim();
 }
 
+/** 把一个子标题下的有序列表逐条取出（不带序号），供对照表按原始顺序编号展示 */
+function subItems(section, keyword) {
+  const sub = findSub(section, keyword);
+  if (!sub) return [];
+  const items = [];
+  for (const b of sub.blocks) {
+    if (b.t !== "list") continue;
+    for (const item of b.items) {
+      const text = plainText(item.inl).replace(/\s+/g, " ").trim();
+      if (text) items.push(text);
+    }
+  }
+  if (!items.length) {
+    const text = subPlain(section, keyword);
+    if (text) items.push(text);
+  }
+  return items;
+}
+
 function parseYear(raw) {
   const m = String(raw).match(/(约)?(前)?\s*(\d{3,4})/);
   if (!m) return null;
@@ -494,6 +513,8 @@ export function parseProfile(md, slug, cfgPerson, cfg) {
   const context = subPlain(loc, "历史坐标");
   const coreQuestion = subPlain(loc, "核心问题");
   const coreContribution = subPlain(loc, "核心贡献");
+  const coreQuestions = subItems(loc, "核心问题");
+  const coreContributions = subItems(loc, "核心贡献");
 
   return {
     slug,
@@ -515,6 +536,8 @@ export function parseProfile(md, slug, cfgPerson, cfg) {
     context,
     coreQuestion,
     coreContribution,
+    coreQuestions,
+    coreContributions,
     sections,
     timeline,
     works,

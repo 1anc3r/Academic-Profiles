@@ -1,6 +1,6 @@
-import { useEffect, useMemo } from "react";
+import { Fragment, useEffect, useMemo } from "react";
 import type { CSSProperties, JSX } from "react";
-import { formatYear, groupOf, personBySlug, relationSummary, representativeLabel, site } from "../data";
+import { formatYear, groupOf, personBySlug, relationSummary, relationSummaryText, representativeLabel, site } from "../data";
 import { navigate } from "../lib/router";
 import type { Person } from "../types";
 
@@ -14,31 +14,73 @@ const ROWS = [
   { key: "relations", label: "学术脉络" },
 ] as const;
 
-function cellValue(person: Person, key: (typeof ROWS)[number]["key"]): string {
+type RowKey = (typeof ROWS)[number]["key"];
+
+/** 把一条条目切成若干纯文本行（保留原始顺序，编号由渲染层补上） */
+function cellLines(person: Person, key: RowKey): string[] {
+  switch (key) {
+    case "line":
+      return [person.oneLiner];
+    case "context":
+      return [person.context];
+    case "question":
+      return person.coreQuestions.length ? person.coreQuestions : [person.coreQuestion];
+    case "contribution":
+      return person.coreContributions.length ? person.coreContributions : [person.coreContribution];
+    case "thoughts":
+      return person.thoughts.map((t) => t.title);
+    case "works":
+      return person.representative.length
+        ? person.representative.map(representativeLabel)
+        : person.works[0]
+          ? [
+              `《${person.works[0].title}》（${
+                person.works[0].sortYear !== null ? formatYear(person.works[0].sortYear) : person.works[0].year
+              }）`,
+            ]
+          : ["未登记"];
+    default:
+      return [];
+  }
+}
+
+/** 逐行渲染；numbered 为真时补「1. 」这样的序号 */
+function lines(items: string[], numbered: boolean): JSX.Element {
+  return (
+    <>
+      {items.map((item, index) => (
+        <Fragment key={index}>
+          {index > 0 ? <br /> : null}
+          {numbered && items.length > 1 ? `${index + 1}. ` : null}
+          {item}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+function cellValue(person: Person, key: RowKey): string | JSX.Element {
   switch (key) {
     case "line":
       return person.oneLiner;
     case "context":
       return person.context;
     case "question":
-      return person.coreQuestion;
     case "contribution":
-      return person.coreContribution;
-    case "thoughts":
-      return person.thoughts.map((t) => t.title.replace(/^（[一二三四五六七八九十]+）\s*/, "")).join("；");
     case "works":
-      return person.representative.length
-        ? person.representative.map(representativeLabel).join("、")
-        : person.works[0]
-          ? `《${person.works[0].title}》（${
-              person.works[0].sortYear !== null ? formatYear(person.works[0].sortYear) : person.works[0].year
-            }）`
-          : "未登记";
+      return lines(cellLines(person, key), true);
+    case "thoughts":
+      // 学术思想的小标题本身带「（一）（二）」，原样保留即可
+      return lines(cellLines(person, key), false);
     case "relations":
       return relationSummary(person);
     default:
       return "";
   }
+}
+
+function cellText(person: Person, key: RowKey): string {
+  return key === "relations" ? relationSummaryText(person) : cellLines(person, key).join("；");
 }
 
 function normalize(value: string): string {
@@ -66,7 +108,7 @@ export function ComparePage({ ids }: { ids: string[] }): JSX.Element {
     navigate(next.length ? `/compare?ids=${next.join(",")}` : "/compare", true);
   }
 
-  const diffs = ROWS.map((row) => new Set(people.map((p) => normalize(cellValue(p, row.key)))).size > 1);
+  const diffs = ROWS.map((row) => new Set(people.map((p) => normalize(cellText(p, row.key)))).size > 1);
 
   return (
     <div className="compare-page">

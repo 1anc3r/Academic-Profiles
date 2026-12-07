@@ -71,6 +71,10 @@ export interface Person {
   context: string;
   coreQuestion: string;
   coreContribution: string;
+  /** 核心问题逐条（保留原始条目顺序，供对照表按编号展示） */
+  coreQuestions: string[];
+  /** 核心贡献逐条（保留原始条目顺序，供对照表按编号展示） */
+  coreContributions: string[];
   sections: Section[];
   timeline: TimelineEntry[];
   works: Work[];

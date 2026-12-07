@@ -1,3 +1,4 @@
+import { Fragment, type JSX } from "react";
 import raw from "./generated/site.json";
 import type { Group, Period, Person, RelationKey, RelationType, RepresentativeWork, Site } from "./types";
 
@@ -94,13 +95,46 @@ export function relationNames(person: Person, key: RelationKey): Person[] {
     .filter((p): p is Person => Boolean(p));
 }
 
-export function relationSummary(person: Person): string {
+/**
+ * 关系概览的纯文本版：供对照表做「异同」判断等需要字符串的地方使用。
+ */
+export function relationSummaryText(person: Person): string {
   const parts: string[] = [];
   for (const key of relationKeys) {
     const names = relationNames(person, key).map((p) => p.name);
     if (names.length) parts.push(`${relationMeta[key].short}：${names.join("、")}`);
   }
   return parts.length ? parts.join("；") : "档案未以列表形式列出库内关系。";
+}
+
+/**
+ * 关系概览：人物名链到各自档案，每组关系各占一行。
+ */
+export function relationSummary(person: Person): JSX.Element {
+  const groups = relationKeys
+    .map((key) => ({ key, people: relationNames(person, key) }))
+    .filter((group) => group.people.length > 0);
+
+  if (!groups.length) {
+    return <span>档案未以列表形式列出库内关系。</span>;
+  }
+
+  return (
+    <>
+      {groups.map((group, index) => (
+        <Fragment key={group.key}>
+          {index > 0 ? <br /> : null}
+          <strong>{relationMeta[group.key].short}</strong>：
+          {group.people.map((other, i) => (
+            <Fragment key={other.slug}>
+              {i > 0 ? "、" : null}
+              <a href={`#/p/${other.slug}`}>{other.name}</a>
+            </Fragment>
+          ))}
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
 export function personIndex(person: Person): number {
