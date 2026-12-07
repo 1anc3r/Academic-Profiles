@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { listContentFiles, scanDossier, toRepresentatives } from "./content.mjs";
+import { pinyinOf } from "./pinyin.mjs";
 
 /* ------------------------------------------------------------------ *
  * content/config.md 是流派、时期、学术锚点与人物归属的源配置。
@@ -321,12 +322,19 @@ export function syncConfig(root) {
       return a.year - b.year;
     });
 
+    // 拼音：手上填过的原样保留（便于修正多音字），空着的按中文名自动生成
+    const generated = pinyinOf(fullName);
+    const keptPinyin = prevCfg?.pinyin?.full ? prevCfg.pinyin : null;
+    if (!keptPinyin && !generated.full) {
+      warnings.push(`「${fullName}」无法自动生成拼音，请在 site.config.json 里手工填写 pinyin`);
+    }
+
     people[slug] = {
       file: entry.file,
       group: groupId,
       representative,
       aliases: [...(prevCfg?.aliases ?? [])],
-      pinyin: prevCfg?.pinyin ?? { full: "", initials: "" },
+      pinyin: keptPinyin ?? generated,
     };
     pending.push({ slug, fullName, en: scan.header?.en ?? "", shortName: chineseShort(fullName) });
   }

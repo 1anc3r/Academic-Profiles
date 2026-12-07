@@ -51,6 +51,7 @@ for (const person of site.people) {
   const { file } = cfg.people[person.slug];
 
   if (!person.representative.length) errors.push(`${file} 未匹配到代表著作（“三、学术著作”需至少一行加粗）`);
+  if (!person.pinyin.full || !person.pinyin.initials) warnings.push(`${person.name} 的拼音为空，无法按拼音检索（检查姓名是否含汉字，或手工填写 pinyin）`);
   if (!person.oneLiner) warnings.push(`${person.name} 缺少「一句话定位」`);
   if (!person.quote.source) warnings.push(`${person.name} 的引语缺少出处行`);
 

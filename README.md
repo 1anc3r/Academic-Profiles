@@ -27,7 +27,7 @@ pnpm preview    # 预览 dist/
 content/                 原始人物档案（单一事实来源）
 scripts/build-content.mjs  解析、抽取、生成索引与关系边
 scripts/check-content.mjs  构建期结构校验
-scripts/lib/               解析器与配置同步（content / config / text / compact）
+scripts/lib/               解析器与配置同步（content / config / pinyin / text / compact）
 src/
   data.ts                站点数据访问层（分组、关系元数据、年表锚点、格式化）
   types.ts               数据类型
@@ -118,7 +118,15 @@ public/
 - 人物的学术时期（时期带颜色）由**最早一部**代表著作的年份决定。
 - 时间轴、对照表、人物页右侧面板都会列出全部代表著作。
 
-拼音搜索来自 `src/site.config.json` 里每位人物的 `pinyin` 字段（`full` 全拼、`initials` 首字母）；新人物若需要拼音命中，补一行即可（不补也能用中文与英文名搜索）。
+拼音搜索来自每位人物的 `pinyin` 字段（`full` 全拼、`initials` 首字母）。这个字段在 `pnpm content` / `pnpm build` 时由脚本按档案里的**中文姓名**自动生成（`scripts/lib/pinyin.mjs`，无声调，`full` 用空格分隔音节，`initials` 取每音节首字母），写回 `src/site.config.json`：
+
+```json
+"pinyin": { "full": "he bo te xi meng", "initials": "hbtxm" }
+```
+
+- 已经填过的拼音会被原样保留，方便修正多音字（例如「叶海卡·德洛尔」这类音译名）。
+- 改了某位人物的中文名后，把该人的 `pinyin` 清成 `{ "full": "", "initials": "" }` 再构建，它就会按新名字重算。
+- 姓名里没有汉字（或生成结果为空）时，校验会提示这人的拼音为空。
 
 ## 部署到 GitHub Pages
 
