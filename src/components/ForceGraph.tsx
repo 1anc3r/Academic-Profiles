@@ -41,7 +41,7 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{
-    mode: "pan" | "pinch";
+    mode: "pan" | "pinch" | "tap";
     startX: number;
     startY: number;
     startView: { x: number; y: number; k: number };
@@ -113,12 +113,13 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
   }, [width]);
 
   function onPointerDown(event: ReactPointerEvent<SVGSVGElement>): void {
-    (event.target as Element).setPointerCapture?.(event.pointerId);
+    const isTouch = event.pointerType === "touch";
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.current.size === 1) {
       moved.current = false;
       gesture.current = {
-        mode: "pan",
+        // 触屏单指留给页面滚动，只有双指才拖动/缩放关系网
+        mode: isTouch ? "tap" : "pan",
         startX: event.clientX,
         startY: event.clientY,
         startView: view,
@@ -126,6 +127,7 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
         centerX: event.clientX,
         centerY: event.clientY,
       };
+      if (!isTouch) (event.target as Element).setPointerCapture?.(event.pointerId);
     } else if (pointers.current.size === 2) {
       const [p1, p2] = [...pointers.current.values()];
       gesture.current = {
@@ -137,6 +139,7 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
         centerX: (p1.x + p2.x) / 2,
         centerY: (p1.y + p2.y) / 2,
       };
+      (event.target as Element).setPointerCapture?.(event.pointerId);
     }
   }
 
@@ -148,6 +151,11 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
     if (!g || !rect) return;
     const scale = rect.width / width;
 
+    if (g.mode === "tap") {
+      if (Math.hypot(event.clientX - g.startX, event.clientY - g.startY) > 8) moved.current = true;
+      return;
+    }
+
     if (g.mode === "pan" && pointers.current.size === 1) {
       const dx = (event.clientX - g.startX) / scale;
       const dy = (event.clientY - g.startY) / scale;
@@ -157,18 +165,26 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
       moved.current = true;
       const [p1, p2] = [...pointers.current.values()];
       const dist = Math.max(1, Math.hypot(p1.x - p2.x, p1.y - p2.y));
-      const cx = (p1.x + p2.x) / 2 - rect.left;
-      const cy = (p1.y + p2.y) / 2 - rect.top;
-      const lx = cx / scale;
-      const ly = cy / scale;
-      const anchorX = (lx - g.startView.x) / g.startView.k;
-      const anchorY = (ly - g.startView.y) / g.startView.k;
+      // 以「双指起始中心」下的那张图为锚点，随当前双指中心移动 —— 双指既能推拉也能缩放
+      const startLx = (g.centerX - rect.left) / scale;
+      const startLy = (g.centerY - rect.top) / scale;
+      const anchorX = (startLx - g.startView.x) / g.startView.k;
+      const anchorY = (startLy - g.startView.y) / g.startView.k;
+      const lx = ((p1.x + p2.x) / 2 - rect.left) / scale;
+      const ly = ((p1.y + p2.y) / 2 - rect.top) / scale;
       const k = Math.min(3.2, Math.max(0.5, g.startView.k * (dist / g.startDist)));
       setView({ k, x: lx - anchorX * k, y: ly - anchorY * k });
     }
   }
 
   function onPointerUp(event: ReactPointerEvent<SVGSVGElement>): void {
+    pointers.current.delete(event.pointerId);
+    if (pointers.current.size === 0) gesture.current = null;
+  }
+
+  function onPointerCancel(event: ReactPointerEvent<SVGSVGElement>): void {
+    // 浏览器接管滚动（单指上下滑）时会触发 cancel：此时不要把它当成点击
+    moved.current = true;
     pointers.current.delete(event.pointerId);
     if (pointers.current.size === 0) gesture.current = null;
   }
@@ -185,8 +201,8 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          style={{ touchAction: "none" }}
+          onPointerCancel={onPointerCancel}
+          style={{ touchAction: "pan-y" }}
         >
           <defs>
             {colors.map((color) => (
@@ -313,7 +329,10 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
           </g>
         </svg>
 
-        <div className="graph-hint">拖动平移 · 滚轮 / 双指缩放 · 点击查看详情</div>
+        <div className="graph-hint">
+          <span className="hint-wide">拖动平移 · 滚轮 / 双指缩放 · 点击查看详情</span>
+          <span className="hint-touch">双指拖动 / 捏合缩放 · 单指滑动页面 · 点击查看详情</span>
+        </div>
         <button type="button" className="graph-reset" onClick={resetView}>
           复位
         </button>

@@ -126,8 +126,9 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
   const scrubDrag = useRef<{ mode: "pan" | "left" | "right"; startX: number; startDomain: [number, number] } | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{
-    mode: "pan" | "pinch";
+    mode: "pan" | "pinch" | "tap";
     startX: number;
+    startY: number;
     startDomain: [number, number];
     startDist: number;
     centerX: number;
@@ -196,28 +197,33 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
     return () => node.removeEventListener("wheel", handler);
   });
 
+  /* 移动端：单指留给页面滚动，双指才拖动/缩放（触屏手势不抢占竖向滑动） */
   function onPointerDown(event: ReactPointerEvent<SVGSVGElement>): void {
-    (event.target as Element).setPointerCapture?.(event.pointerId);
+    const isTouch = event.pointerType === "touch";
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.current.size === 1) {
       gesture.current = {
-        mode: "pan",
+        mode: isTouch ? "tap" : "pan",
         startX: event.clientX,
+        startY: event.clientY,
         startDomain: domain,
         startDist: 0,
         centerX: event.clientX,
         moved: false,
       };
+      if (!isTouch) (event.target as Element).setPointerCapture?.(event.pointerId);
     } else if (pointers.current.size === 2) {
       const [p1, p2] = [...pointers.current.values()];
       gesture.current = {
         mode: "pinch",
         startX: event.clientX,
+        startY: event.clientY,
         startDomain: domain,
         startDist: Math.max(1, Math.abs(p1.x - p2.x)),
         centerX: (p1.x + p2.x) / 2,
         moved: false,
       };
+      (event.target as Element).setPointerCapture?.(event.pointerId);
     }
   }
 
@@ -226,6 +232,11 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const current = gesture.current;
     if (!current) return;
+
+    if (current.mode === "tap") {
+      if (Math.hypot(event.clientX - current.startX, event.clientY - current.startY) > 8) current.moved = true;
+      return;
+    }
 
     if (current.mode === "pan" && pointers.current.size === 1) {
       const dx = event.clientX - current.startX;
@@ -237,36 +248,44 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
     } else if (current.mode === "pinch" && pointers.current.size === 2) {
       current.moved = true;
       const [p1, p2] = [...pointers.current.values()];
-      const dist = Math.max(1, Math.abs(p1.x - p2.x));
       const rect = svgRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const centerPx = ((current.centerX - rect.left) / rect.width) * width;
-      const anchor = yearAt(centerPx);
-      const factor = current.startDist / dist;
-      const span = current.startDomain[1] - current.startDomain[0];
-      const newSpan = Math.min(DATA_SPAN, Math.max(MIN_SPAN, span * factor));
-      const start = anchor - ((anchor - current.startDomain[0]) / span) * newSpan;
+      const toPx = (clientX: number): number => ((clientX - rect.left) / rect.width) * width;
+      const startSpan = current.startDomain[1] - current.startDomain[0];
+      // 起始中心处的年份保持不动，并跟随当前中心一起平移 —— 双指既能推拉也能缩放
+      const anchorYear = current.startDomain[0] + ((toPx(current.centerX) - LEFT) / plotW) * startSpan;
+      const dist = Math.max(1, Math.abs(p1.x - p2.x));
+      const newSpan = Math.min(DATA_SPAN, Math.max(MIN_SPAN, startSpan * (current.startDist / dist)));
+      const centerPx = toPx((p1.x + p2.x) / 2);
+      const start = anchorYear - ((centerPx - LEFT) / plotW) * newSpan;
       setDomain(clampDomain(start, start + newSpan));
     }
   }
 
-  function onPointerUp(event: ReactPointerEvent<SVGSVGElement>): void {
+  function finishPointer(event: ReactPointerEvent<SVGSVGElement>, allowSelect: boolean): void {
     const current = gesture.current;
     pointers.current.delete(event.pointerId);
-    if (pointers.current.size === 0) {
-      if (current && current.mode === "pan" && !current.moved) {
-        const rect = svgRef.current?.getBoundingClientRect();
-        if (rect) {
-          const py = ((event.clientY - rect.top) / rect.height) * height;
-          const index = safeFirst + Math.floor((py - TOP) / ROW_H);
-          if (index >= safeFirst && index < safeFirst + shownRows.length) {
-            const slug = people[index].slug;
-            onSelect(selected === slug ? null : slug);
-          }
+    if (pointers.current.size > 0) return;
+    if (allowSelect && current && !current.moved && (current.mode === "pan" || current.mode === "tap")) {
+      const rect = svgRef.current?.getBoundingClientRect();
+      if (rect) {
+        const py = ((event.clientY - rect.top) / rect.height) * height;
+        const index = safeFirst + Math.floor((py - TOP) / ROW_H);
+        if (index >= safeFirst && index < safeFirst + shownRows.length) {
+          const slug = people[index].slug;
+          onSelect(selected === slug ? null : slug);
         }
       }
-      gesture.current = null;
     }
+    gesture.current = null;
+  }
+
+  function onPointerUp(event: ReactPointerEvent<SVGSVGElement>): void {
+    finishPointer(event, true);
+  }
+
+  function onPointerCancel(event: ReactPointerEvent<SVGSVGElement>): void {
+    finishPointer(event, false);
   }
 
   /* ---------------- 左侧纵向人物滑块 ---------------- */
@@ -489,8 +508,8 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          style={{ touchAction: "none" }}
+          onPointerCancel={onPointerCancel}
+          style={{ touchAction: "pan-y" }}
         >
           <defs>
             <clipPath id={clipId}>

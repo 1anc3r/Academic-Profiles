@@ -62,7 +62,10 @@ export function TimelinePage(): JSX.Element {
           <div className="chart-head">
             <span>{filterNote}</span>
             <span className="chart-hint">
-              拖动平移 · 滚轮 / 双指缩放 · 底部滑块横移时间 · 左侧滑块翻人物 · 点击查看详情
+              <span className="hint-wide">
+                拖动平移 · 滚轮 / 双指缩放 · 底部滑块横移时间 · 左侧滑块翻人物 · 点击查看详情
+              </span>
+              <span className="hint-touch">双指拖动图表 · 单指滑动页面 · 底部滑块移时间 · 点击查看详情</span>
             </span>
           </div>
           <TimelineChart people={people} selected={selected} onSelect={setSelected} />
