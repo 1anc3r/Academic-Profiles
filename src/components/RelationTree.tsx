@@ -35,7 +35,7 @@ function Group({ person, kind }: { person: Person; kind: RelationKey }): JSX.Ele
             return (
               <li key={other.slug}>
                 <a href={href(`/p/${other.slug}`)} title={rel?.note}>
-                  <span className="rt-name">{other.name}</span>
+                  <span className="rt-name"><strong>{other.name}</strong></span>
                   <span className="rt-years">{other.yearsDisplay}</span>
                 </a>
                 {rel?.note && <p className="rt-note">{rel.note}</p>}
