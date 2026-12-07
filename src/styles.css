@@ -2491,7 +2491,7 @@ code {
   }
 
   .stat:nth-child(3n + 1) {
-    padding-left: 0;
+    padding-left: 14px;
   }
 
   .stat:nth-child(3n) {

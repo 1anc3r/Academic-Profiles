@@ -176,12 +176,12 @@
       "group": "political-philosophy",
       "representative": [
         {
-          "title": "君主论",
-          "year": 1513
+          "title": "论李维",
+          "year": 1531
         },
         {
-          "title": "论李维",
-          "year": 1513
+          "title": "君主论",
+          "year": 1532
         }
       ],
       "aliases": [
@@ -1375,6 +1375,63 @@
       "pinyin": {
         "full": "wen sen te ao si te luo mu",
         "initials": "wstastlm"
+      }
+    },
+    "james-m-buchanan": {
+      "file": "詹姆斯·M·布坎南个人介绍.md",
+      "group": "public-choice",
+      "representative": [
+        {
+          "title": "同意的计算：宪政民主的逻辑基础",
+          "year": 1962
+        },
+        {
+          "title": "自由的限度：无政府与利维坦之间",
+          "year": 1975
+        },
+        {
+          "title": "赤字中的民主：凯恩斯勋爵的政治遗产",
+          "year": 1977
+        }
+      ],
+      "aliases": [
+        "詹姆斯·M·布坎南",
+        "James M. Buchanan",
+        "James Buchanan",
+        "Buchanan",
+        "布坎南"
+      ],
+      "pinyin": {
+        "full": "zhan mu si bu kan nan",
+        "initials": "zmsbkn"
+      }
+    },
+    "gordon-tullock": {
+      "file": "戈登·塔洛克个人介绍.md",
+      "group": "public-choice",
+      "representative": [
+        {
+          "title": "同意的计算：宪政民主的逻辑基础",
+          "year": 1962
+        },
+        {
+          "title": "官僚制政治",
+          "year": 1965
+        },
+        {
+          "title": "关税、垄断与偷窃的福利成本",
+          "year": 1967
+        }
+      ],
+      "aliases": [
+        "戈登·塔洛克",
+        "Gordon Tullock",
+        "Tullock",
+        "塔洛克"
+      ],
+      "pinyin": {
+        "full": "ge deng ta luo ke",
+        "initials": "gdtlk"
       }
     },
     "johan-p-olsen": {
