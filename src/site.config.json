@@ -1,0 +1,1627 @@
+{
+  "site": {
+    "title": "学术人物志",
+    "titleEn": "ACADEMIC PROFILES",
+    "discipline": "PUBLIC ADMINISTRATION",
+    "tagline": "将学术人物的生平、著作与关系，编成一张可以检索、可以对照、可以沿时间轴与关系网浏览的知识地图。",
+    "description": "将学术人物的生平、著作与关系，编成一张可以检索、可以对照、可以沿时间轴与关系网浏览的知识地图。"
+  },
+  "periods": [
+    {
+      "id": "period-1400",
+      "name": "思想启蒙",
+      "short": "思想启蒙",
+      "start": 1400,
+      "end": 1887,
+      "color": "#8a6f4d"
+    },
+    {
+      "id": "founding",
+      "name": "传统行政学创立与奠基",
+      "short": "传统行政学奠基",
+      "start": 1887,
+      "end": 1922,
+      "color": "#5f7a6a"
+    },
+    {
+      "id": "classic",
+      "name": "传统行政学鼎盛",
+      "short": "传统行政学鼎盛",
+      "start": 1922,
+      "end": 1947,
+      "color": "#6b7c93"
+    },
+    {
+      "id": "behavioral",
+      "name": "行为主义、政策科学兴起",
+      "short": "行为主义、政策科学",
+      "start": 1947,
+      "end": 1968,
+      "color": "#7d6a86"
+    },
+    {
+      "id": "new-pa",
+      "name": "新公共行政时期",
+      "short": "新公共行政",
+      "start": 1968,
+      "end": 1979,
+      "color": "#5f8585"
+    },
+    {
+      "id": "npm",
+      "name": "新公共管理发展时期",
+      "short": "新公共管理",
+      "start": 1979,
+      "end": 2000,
+      "color": "#9a5f52"
+    },
+    {
+      "id": "new-public-service",
+      "name": "新公共服务与数字治理时期",
+      "short": "新公共服务",
+      "start": 2000,
+      "end": 2026,
+      "color": "#44536b"
+    }
+  ],
+  "milestones": [
+    {
+      "year": 1513,
+      "label": "《君主论》"
+    },
+    {
+      "year": 1776,
+      "label": "《国富论》"
+    },
+    {
+      "year": 1887,
+      "label": "《行政学研究》"
+    },
+    {
+      "year": 1922,
+      "label": "《经济与社会》"
+    },
+    {
+      "year": 1947,
+      "label": "《行政行为》"
+    },
+    {
+      "year": 1968,
+      "label": "明诺布鲁克会议"
+    },
+    {
+      "year": 1979,
+      "label": "撒切尔政府"
+    },
+    {
+      "year": 2000,
+      "label": "《新公共服务》"
+    }
+  ],
+  "groups": [
+    {
+      "id": "political-philosophy",
+      "name": "政治哲学",
+      "color": "#8a6f4d"
+    },
+    {
+      "id": "political-economy",
+      "name": "政治经济学",
+      "color": "#a1794f"
+    },
+    {
+      "id": "traditional",
+      "name": "传统公共行政学",
+      "color": "#5f7a6a"
+    },
+    {
+      "id": "managerialism",
+      "name": "管理主义",
+      "color": "#9a7b4f"
+    },
+    {
+      "id": "behavioral-pa",
+      "name": "行为科学公共行政学",
+      "color": "#7d6a86"
+    },
+    {
+      "id": "behavioral",
+      "name": "行为科学",
+      "color": "#6b7c93"
+    },
+    {
+      "id": "new-pa",
+      "name": "新公共行政学",
+      "color": "#5f8585"
+    },
+    {
+      "id": "policy",
+      "name": "政策科学",
+      "color": "#9a5f52"
+    },
+    {
+      "id": "public-choice",
+      "name": "公共选择理论",
+      "color": "#44536b"
+    },
+    {
+      "id": "npm",
+      "name": "新公共管理",
+      "color": "#8b5e3c"
+    },
+    {
+      "id": "new-public-service",
+      "name": "新公共服务",
+      "color": "#57707a"
+    },
+    {
+      "id": "public-value",
+      "name": "公共价值管理",
+      "color": "#7a5a6b"
+    },
+    {
+      "id": "governance",
+      "name": "公共治理理论",
+      "color": "#4f6b52"
+    },
+    {
+      "id": "central-local",
+      "name": "中央与地方关系理论",
+      "color": "#6b5b4a"
+    }
+  ],
+  "people": {
+    "niccolo-machiavelli": {
+      "file": "马基雅维利个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "君主论",
+          "year": 1513
+        },
+        {
+          "title": "论李维",
+          "year": 1513
+        }
+      ],
+      "aliases": [
+        "尼科洛·马基雅维利",
+        "Niccolò Machiavelli",
+        "Machiavelli",
+        "马基雅维利"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "thomas-hobbes": {
+      "file": "霍布斯个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "论公民",
+          "year": 1642
+        },
+        {
+          "title": "利维坦",
+          "year": 1651
+        }
+      ],
+      "aliases": [
+        "托马斯·霍布斯",
+        "Thomas Hobbes",
+        "Hobbes",
+        "霍布斯"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "john-locke": {
+      "file": "洛克个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "政府论两篇",
+          "year": 1689
+        },
+        {
+          "title": "人类理解论",
+          "year": 1690
+        }
+      ],
+      "aliases": [
+        "约翰·洛克",
+        "John Locke",
+        "Locke",
+        "洛克"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "charles-louis-de-secondat": {
+      "file": "孟德斯鸠个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "波斯人信札",
+          "year": 1721
+        },
+        {
+          "title": "论法的精神",
+          "year": 1748
+        }
+      ],
+      "aliases": [
+        "孟德斯鸠",
+        "Charles-Louis de Secondat",
+        "Secondat"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "jean-jacques-rousseau": {
+      "file": "让-雅克·卢梭个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "论人类不平等的起源和基础",
+          "year": 1755
+        },
+        {
+          "title": "社会契约论",
+          "year": 1762
+        }
+      ],
+      "aliases": [
+        "让-雅克·卢梭",
+        "Jean-Jacques Rousseau",
+        "Rousseau",
+        "卢梭"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "g-w-f-hegel": {
+      "file": "黑格尔个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "精神现象学",
+          "year": 1807
+        },
+        {
+          "title": "法哲学原理",
+          "year": 1820
+        }
+      ],
+      "aliases": [
+        "格奥尔格·威廉·弗里德里希·黑格尔",
+        "G. W. F. Hegel",
+        "Hegel",
+        "黑格尔"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "karl-marx": {
+      "file": "卡尔·马克思个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "共产党宣言",
+          "year": 1848
+        },
+        {
+          "title": "资本论",
+          "year": 1867
+        }
+      ],
+      "aliases": [
+        "卡尔·马克思",
+        "Karl Marx",
+        "Marx",
+        "马克思"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "friedrich-engels": {
+      "file": "恩格斯个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "英国工人阶级状况",
+          "year": 1845
+        },
+        {
+          "title": "反杜林论",
+          "year": 1876
+        },
+        {
+          "title": "家庭、私有制和国家的起源",
+          "year": 1884
+        }
+      ],
+      "aliases": [
+        "弗里德里希·恩格斯",
+        "Friedrich Engels",
+        "Engels",
+        "恩格斯"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "carl-schmitt": {
+      "file": "卡尔·施密特个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "政治的神学",
+          "year": 1922
+        },
+        {
+          "title": "政治的概念",
+          "year": 1927
+        },
+        {
+          "title": "宪法学说",
+          "year": 1928
+        }
+      ],
+      "aliases": [
+        "卡尔·施密特",
+        "Carl Schmitt",
+        "Schmitt",
+        "施密特"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "john-stuart-mill": {
+      "file": "穆勒个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "政治经济学原理",
+          "year": 1848
+        },
+        {
+          "title": "论自由",
+          "year": 1859
+        },
+        {
+          "title": "代议制政府",
+          "year": 1861
+        }
+      ],
+      "aliases": [
+        "约翰·斯图亚特·穆勒",
+        "John Stuart Mill",
+        "Mill",
+        "穆勒"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "adam-smith": {
+      "file": "亚当·斯密个人介绍.md",
+      "group": "political-economy",
+      "representative": [
+        {
+          "title": "道德情操论",
+          "year": 1759
+        },
+        {
+          "title": "国富论",
+          "year": 1776
+        }
+      ],
+      "aliases": [
+        "亚当·斯密",
+        "Adam Smith",
+        "斯密"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "david-ricardo": {
+      "file": "李嘉图个人介绍.md",
+      "group": "political-economy",
+      "representative": [
+        {
+          "title": "政治经济学及赋税原理",
+          "year": 1817
+        }
+      ],
+      "aliases": [
+        "大卫·李嘉图",
+        "David Ricardo",
+        "Ricardo",
+        "李嘉图"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "thomas-mun": {
+      "file": "托马斯·孟个人介绍.md",
+      "group": "political-economy",
+      "representative": [
+        {
+          "title": "英国得自对外贸易的财富",
+          "year": 1630
+        }
+      ],
+      "aliases": [
+        "托马斯·孟",
+        "Thomas Mun",
+        "Mun"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "alfred-marshall": {
+      "file": "马歇尔个人介绍.md",
+      "group": "political-economy",
+      "representative": [
+        {
+          "title": "经济学原理",
+          "year": 1890
+        }
+      ],
+      "aliases": [
+        "阿尔弗雷德·马歇尔",
+        "Alfred Marshall",
+        "Marshall",
+        "马歇尔"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "john-maynard-keynes": {
+      "file": "凯恩斯个人介绍.md",
+      "group": "political-economy",
+      "representative": [
+        {
+          "title": "和约的经济后果",
+          "year": 1919
+        },
+        {
+          "title": "就业、利息和货币通论",
+          "year": 1936
+        }
+      ],
+      "aliases": [
+        "约翰·梅纳德·凯恩斯",
+        "John Maynard Keynes",
+        "Keynes",
+        "凯恩斯"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "woodrow-wilson": {
+      "file": "伍德罗·威尔逊个人介绍.md",
+      "group": "traditional",
+      "representative": [
+        {
+          "title": "国会制政府",
+          "year": 1885
+        },
+        {
+          "title": "行政学研究",
+          "year": 1887
+        }
+      ],
+      "aliases": [
+        "伍德罗·威尔逊",
+        "威尔逊",
+        "Woodrow Wilson",
+        "Wilson"
+      ],
+      "pinyin": {
+        "full": "wu de luo wei er xun",
+        "initials": "wdlwex"
+      }
+    },
+    "frank-goodnow": {
+      "file": "弗兰克·J·古德诺个人介绍.md",
+      "group": "traditional",
+      "representative": [
+        {
+          "title": "政治与行政",
+          "year": 1900
+        }
+      ],
+      "aliases": [
+        "弗兰克·J·古德诺",
+        "弗兰克·古德诺",
+        "古德诺",
+        "Frank Johnson Goodnow",
+        "Frank J. Goodnow",
+        "Goodnow"
+      ],
+      "pinyin": {
+        "full": "fu lan ke gu de nuo",
+        "initials": "flkgdn"
+      }
+    },
+    "william-franklin-willoughby": {
+      "file": "威廉·F·魏劳毕个人介绍.md",
+      "group": "traditional",
+      "representative": [
+        {
+          "title": "公共行政学原理",
+          "year": 1927
+        }
+      ],
+      "aliases": [
+        "威廉·F·魏劳毕",
+        "William Franklin Willoughby",
+        "Willoughby",
+        "魏劳毕"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "luther-gulick": {
+      "file": "卢瑟·古利克个人介绍.md",
+      "group": "traditional",
+      "representative": [
+        {
+          "title": "行政科学论文集",
+          "year": 1937
+        },
+        {
+          "title": "组织理论笔记",
+          "year": 1937
+        }
+      ],
+      "aliases": [
+        "卢瑟·古利克",
+        "Luther Gulick",
+        "Gulick",
+        "古利克"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "max-weber": {
+      "file": "马克斯·韦伯个人介绍.md",
+      "group": "traditional",
+      "representative": [
+        {
+          "title": "新教伦理与资本主义精神",
+          "year": 1904
+        },
+        {
+          "title": "经济与社会",
+          "year": 1922
+        }
+      ],
+      "aliases": [
+        "马克斯·韦伯",
+        "Max Weber",
+        "Weber",
+        "韦伯"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "david-h-rosenbloom": {
+      "file": "戴维·罗森布鲁姆个人介绍.md",
+      "group": "traditional",
+      "representative": [
+        {
+          "title": "公共行政学：管理、政治与法律的途径",
+          "year": 1986
+        }
+      ],
+      "aliases": [
+        "戴维·罗森布鲁姆",
+        "David H. Rosenbloom",
+        "David Rosenbloom",
+        "Rosenbloom",
+        "罗森布鲁姆"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "夏书章": {
+      "file": "夏书章个人介绍.md",
+      "group": "traditional",
+      "representative": [
+        {
+          "title": "行政管理学",
+          "year": 1985
+        }
+      ],
+      "aliases": [
+        "夏书章"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "frederick-winslow-taylor": {
+      "file": "弗雷德里克·W·泰勒个人介绍.md",
+      "group": "managerialism",
+      "representative": [
+        {
+          "title": "科学管理原理",
+          "year": 1911
+        }
+      ],
+      "aliases": [
+        "弗雷德里克·温斯洛·泰勒",
+        "Frederick Winslow Taylor",
+        "Taylor",
+        "泰勒"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "norbert-wiener": {
+      "file": "维纳个人介绍.md",
+      "group": "managerialism",
+      "representative": [
+        {
+          "title": "控制论",
+          "year": 1948
+        },
+        {
+          "title": "人有人的用处",
+          "year": 1950
+        }
+      ],
+      "aliases": [
+        "诺伯特·维纳",
+        "Norbert Wiener",
+        "Wiener",
+        "维纳"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "henri-fayol": {
+      "file": "亨利·法约尔个人介绍.md",
+      "group": "managerialism",
+      "representative": [
+        {
+          "title": "工业管理与一般管理",
+          "year": 1916
+        }
+      ],
+      "aliases": [
+        "亨利·法约尔",
+        "Henri Fayol",
+        "Fayol",
+        "法约尔"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "mary-parker-follett": {
+      "file": "玛丽·帕克·福莱特个人介绍.md",
+      "group": "managerialism",
+      "representative": [
+        {
+          "title": "新国家",
+          "year": 1918
+        },
+        {
+          "title": "创造性的经验",
+          "year": 1924
+        },
+        {
+          "title": "动态行政",
+          "year": 1941
+        }
+      ],
+      "aliases": [
+        "玛丽·帕克·福莱特",
+        "Mary Parker Follett",
+        "Follett",
+        "福莱特"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "herbert-simon": {
+      "file": "赫伯特·A·西蒙个人介绍.md",
+      "group": "behavioral-pa",
+      "representative": [
+        {
+          "title": "行政行为",
+          "year": 1947
+        },
+        {
+          "title": "人工科学",
+          "year": 1969
+        }
+      ],
+      "aliases": [
+        "赫伯特·A·西蒙",
+        "赫伯特·西蒙",
+        "西蒙",
+        "Herbert A. Simon",
+        "Herbert Simon",
+        "Simon"
+      ],
+      "pinyin": {
+        "full": "he bo te xi meng",
+        "initials": "hbtxm"
+      }
+    },
+    "chester-i-barnard": {
+      "file": "切斯特·巴纳德个人介绍.md",
+      "group": "behavioral-pa",
+      "representative": [
+        {
+          "title": "经理人员的职能",
+          "year": 1938
+        }
+      ],
+      "aliases": [
+        "切斯特·巴纳德",
+        "Chester I. Barnard",
+        "Chester Barnard",
+        "Barnard",
+        "巴纳德"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "robert-k-merton": {
+      "file": "罗伯特·K·默顿个人介绍.md",
+      "group": "behavioral-pa",
+      "representative": [
+        {
+          "title": "官僚制结构与人格",
+          "year": 1940
+        },
+        {
+          "title": "社会理论与社会结构",
+          "year": 1949
+        }
+      ],
+      "aliases": [
+        "罗伯特·K·默顿",
+        "Robert K. Merton",
+        "Robert Merton",
+        "Merton",
+        "默顿"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "james-g-march": {
+      "file": "詹姆斯·G·马奇个人介绍.md",
+      "group": "behavioral",
+      "representative": [
+        {
+          "title": "组织",
+          "year": 1958
+        },
+        {
+          "title": "企业行为理论",
+          "year": 1963
+        },
+        {
+          "title": "组织选择的垃圾桶模型",
+          "year": 1972
+        }
+      ],
+      "aliases": [
+        "詹姆斯·G·马奇",
+        "James G. March",
+        "James March",
+        "March",
+        "马奇"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "charles-merriam": {
+      "file": "查尔斯·梅里亚姆个人介绍.md",
+      "group": "behavioral",
+      "representative": [
+        {
+          "title": "政治的新面相",
+          "year": 1925
+        },
+        {
+          "title": "政治权力：其构成与分布",
+          "year": 1934
+        }
+      ],
+      "aliases": [
+        "查尔斯·梅里亚姆",
+        "查尔斯·E·梅里亚姆",
+        "梅里亚姆",
+        "Charles E. Merriam",
+        "Charles Merriam",
+        "Merriam"
+      ],
+      "pinyin": {
+        "full": "cha er si mei li ya mu",
+        "initials": "cesmlym"
+      }
+    },
+    "gabriel-a-almond": {
+      "file": "加布里埃尔·A·阿尔蒙德个人介绍.md",
+      "group": "behavioral",
+      "representative": [
+        {
+          "title": "公民文化",
+          "year": 1963
+        },
+        {
+          "title": "比较政治学：发展研究途径",
+          "year": 1966
+        }
+      ],
+      "aliases": [
+        "加布里埃尔·A·阿尔蒙德",
+        "Gabriel A. Almond",
+        "Gabriel Almond",
+        "Almond",
+        "阿尔蒙德"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "david-easton": {
+      "file": "戴维·伊斯顿个人介绍.md",
+      "group": "behavioral",
+      "representative": [
+        {
+          "title": "政治系统",
+          "year": 1953
+        },
+        {
+          "title": "政治生活的系统分析",
+          "year": 1965
+        }
+      ],
+      "aliases": [
+        "戴维·伊斯顿",
+        "David Easton",
+        "Easton",
+        "伊斯顿"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "norton-e-long": {
+      "file": "诺顿·E·朗个人介绍.md",
+      "group": "behavioral",
+      "representative": [
+        {
+          "title": "权力与行政管理",
+          "year": 1949
+        },
+        {
+          "title": "地方社区作为游戏的生态",
+          "year": 1958
+        }
+      ],
+      "aliases": [
+        "诺顿·E·朗",
+        "Norton E. Long",
+        "Norton Long",
+        "Long"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "dwight-waldo": {
+      "file": "德怀特·沃尔多个人介绍.md",
+      "group": "new-pa",
+      "representative": [
+        {
+          "title": "行政国家：美国公共行政的政治理论研究",
+          "year": 1948
+        }
+      ],
+      "aliases": [
+        "德怀特·沃尔多",
+        "Dwight Waldo",
+        "Waldo",
+        "沃尔多"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "h-george-frederickson": {
+      "file": "乔治·弗雷德里克森个人介绍.md",
+      "group": "new-pa",
+      "representative": [
+        {
+          "title": "新公共行政",
+          "year": 1980
+        },
+        {
+          "title": "公共行政的精神",
+          "year": 1997
+        }
+      ],
+      "aliases": [
+        "乔治·弗雷德里克森",
+        "H. George Frederickson",
+        "George Frederickson",
+        "Frederickson",
+        "弗雷德里克森"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "michael-m-harmon": {
+      "file": "迈克尔·哈蒙个人介绍.md",
+      "group": "new-pa",
+      "representative": [
+        {
+          "title": "公共行政的行动理论",
+          "year": 1981
+        }
+      ],
+      "aliases": [
+        "迈克尔·M·哈蒙",
+        "Michael M. Harmon",
+        "Michael Harmon",
+        "Harmon",
+        "哈蒙"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "harold-lasswell": {
+      "file": "哈罗德·D·拉斯韦尔个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "政治学：谁得到什么？何时和如何得到？",
+          "year": 1936
+        },
+        {
+          "title": "社会传播的结构与功能",
+          "year": 1948
+        },
+        {
+          "title": "政策科学：范围与方法的最新发展",
+          "year": 1951
+        }
+      ],
+      "aliases": [
+        "哈罗德·D·拉斯韦尔",
+        "哈罗德·拉斯韦尔",
+        "拉斯韦尔",
+        "Harold D. Lasswell",
+        "Harold Lasswell",
+        "Lasswell"
+      ],
+      "pinyin": {
+        "full": "ha luo de la si wei er",
+        "initials": "hldlswe"
+      }
+    },
+    "yehezkel-dror": {
+      "file": "叶海卡·德洛尔个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "公共政策制定再审视",
+          "year": 1968
+        },
+        {
+          "title": "政策科学设计",
+          "year": 1971
+        }
+      ],
+      "aliases": [
+        "叶海卡·德洛尔",
+        "德洛尔",
+        "Yehezkel Dror",
+        "Dror"
+      ],
+      "pinyin": {
+        "full": "ye hai ka de luo er",
+        "initials": "yhkde"
+      }
+    },
+    "william-n-dunn": {
+      "file": "威廉·N·邓恩个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "公共政策分析：导论",
+          "year": 1981
+        }
+      ],
+      "aliases": [
+        "威廉·N·邓恩",
+        "William N. Dunn",
+        "William Dunn",
+        "Dunn",
+        "邓恩"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "charles-lindblom": {
+      "file": "查尔斯·E·林德布洛姆个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "渐进调适的科学",
+          "year": 1959
+        },
+        {
+          "title": "民主的智慧",
+          "year": 1965
+        }
+      ],
+      "aliases": [
+        "查尔斯·E·林德布洛姆",
+        "查尔斯·林德布洛姆",
+        "林德布洛姆",
+        "Charles E. Lindblom",
+        "Charles Lindblom",
+        "Lindblom"
+      ],
+      "pinyin": {
+        "full": "cha er si lin de bu luo mu",
+        "initials": "cesldblm"
+      }
+    },
+    "frank-fischer": {
+      "file": "弗兰克·费希尔个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "评估公共政策",
+          "year": 1995
+        },
+        {
+          "title": "重构公共政策",
+          "year": 2003
+        }
+      ],
+      "aliases": [
+        "弗兰克·费希尔",
+        "Frank Fischer",
+        "Fischer",
+        "费希尔"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "francine-f-rabinovitz": {
+      "file": "弗朗辛·F·拉宾诺维茨个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "城市政治与规划",
+          "year": 1969
+        },
+        {
+          "title": "执行：一种理论视角",
+          "year": 1978
+        }
+      ],
+      "aliases": [
+        "弗朗辛·F·拉宾诺维茨",
+        "Francine F. Rabinovitz",
+        "Francine Rabinovitz",
+        "Rabinovitz",
+        "拉宾诺维茨"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "martin-rein": {
+      "file": "马丁·雷恩个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "执行：一种理论视角",
+          "year": 1978
+        },
+        {
+          "title": "从政策到实践",
+          "year": 1983
+        }
+      ],
+      "aliases": [
+        "马丁·雷恩",
+        "Martin Rein",
+        "Rein",
+        "雷恩"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "carl-e-van-horn": {
+      "file": "卡尔·E·范霍恩个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "政策执行过程：一个概念框架",
+          "year": 1975
+        }
+      ],
+      "aliases": [
+        "卡尔·E·范霍恩",
+        "Carl E. Van Horn",
+        "Carl Van Horn",
+        "Horn",
+        "范霍恩"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "thomas-b-smith": {
+      "file": "托马斯·B·史密斯个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "政策执行过程",
+          "year": 1973
+        }
+      ],
+      "aliases": [
+        "托马斯·B·史密斯",
+        "Thomas B. Smith",
+        "Thomas Smith"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "milbrey-wallin-mclaughlin": {
+      "file": "米尔布雷·W·麦克拉夫林个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "作为相互调适的执行",
+          "year": 1976
+        }
+      ],
+      "aliases": [
+        "米尔布雷·W·麦克拉夫林",
+        "Milbrey Wallin McLaughlin",
+        "McLaughlin",
+        "麦克拉夫林"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "michael-lipsky": {
+      "file": "迈克尔·利普斯基个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "街头官僚：公共服务中的个人困境",
+          "year": 1980
+        }
+      ],
+      "aliases": [
+        "迈克尔·利普斯基",
+        "Michael Lipsky",
+        "Lipsky",
+        "利普斯基"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "john-forester": {
+      "file": "约翰·弗瑞斯特个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "面对权力的规划",
+          "year": 1989
+        },
+        {
+          "title": "政策分析与规划中的论证转向",
+          "year": 1993
+        }
+      ],
+      "aliases": [
+        "约翰·弗瑞斯特",
+        "John Forester",
+        "Forester",
+        "弗瑞斯特"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "陈振明": {
+      "file": "陈振明个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "政策科学",
+          "year": 1998
+        },
+        {
+          "title": "公共管理学",
+          "year": 2005
+        }
+      ],
+      "aliases": [
+        "陈振明"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "elinor-ostrom": {
+      "file": "埃莉诺·奥斯特罗姆个人介绍.md",
+      "group": "public-choice",
+      "representative": [
+        {
+          "title": "公共事物的治理之道",
+          "year": 1990
+        }
+      ],
+      "aliases": [
+        "埃莉诺·奥斯特罗姆",
+        "Elinor Ostrom"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "vincent-ostrom": {
+      "file": "文森特·奥斯特罗姆个人介绍.md",
+      "group": "public-choice",
+      "representative": [
+        {
+          "title": "复合共和的政治理论",
+          "year": 1971
+        },
+        {
+          "title": "美国公共行政的智识危机",
+          "year": 1973
+        }
+      ],
+      "aliases": [
+        "文森特·奥斯特罗姆",
+        "Vincent Ostrom"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "johan-p-olsen": {
+      "file": "约翰·奥尔森个人介绍.md",
+      "group": "public-choice",
+      "representative": [
+        {
+          "title": "重新发现制度：政治的组织基础",
+          "year": 1989
+        },
+        {
+          "title": "民主治理",
+          "year": 1995
+        }
+      ],
+      "aliases": [
+        "约翰·奥尔森",
+        "Johan P. Olsen",
+        "Johan Olsen",
+        "Olsen",
+        "奥尔森"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "christopher-hood": {
+      "file": "克里斯托弗·胡德个人介绍.md",
+      "group": "npm",
+      "representative": [
+        {
+          "title": "政府的工具",
+          "year": 1983
+        },
+        {
+          "title": "适合所有季节的公共管理？",
+          "year": 1991
+        },
+        {
+          "title": "国家的艺术",
+          "year": 1998
+        }
+      ],
+      "aliases": [
+        "克里斯托弗·胡德",
+        "Christopher Hood",
+        "Hood",
+        "胡德"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "robert-b-denhardt": {
+      "file": "罗伯特·登哈特个人介绍.md",
+      "group": "new-public-service",
+      "representative": [
+        {
+          "title": "公共组织理论",
+          "year": 1984
+        },
+        {
+          "title": "新公共服务：服务，而不是掌舵",
+          "year": 2003
+        }
+      ],
+      "aliases": [
+        "罗伯特·登哈特",
+        "Robert B. Denhardt",
+        "Robert Denhardt"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "janet-v-denhardt": {
+      "file": "珍妮特·登哈特个人介绍.md",
+      "group": "new-public-service",
+      "representative": [
+        {
+          "title": "新公共服务：服务，而不是掌舵",
+          "year": 2003
+        }
+      ],
+      "aliases": [
+        "珍妮特·登哈特",
+        "Janet V. Denhardt",
+        "Janet Denhardt"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "mark-h-moore": {
+      "file": "马克·穆尔个人介绍.md",
+      "group": "public-value",
+      "representative": [
+        {
+          "title": "创造公共价值",
+          "year": 1995
+        }
+      ],
+      "aliases": [
+        "马克·穆尔",
+        "Mark H. Moore",
+        "Mark Moore",
+        "Moore",
+        "穆尔"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "r-a-w-rhodes": {
+      "file": "罗兹个人介绍.md",
+      "group": "governance",
+      "representative": [
+        {
+          "title": "中央与地方政府关系中的控制与权力",
+          "year": 1981
+        },
+        {
+          "title": "新治理：没有政府的治理",
+          "year": 1996
+        },
+        {
+          "title": "理解治理：政策网络、治理、反思与问责",
+          "year": 1997
+        }
+      ],
+      "aliases": [
+        "罗德里克·阿瑟·威廉·罗兹",
+        "R. A. W. Rhodes",
+        "Rhodes",
+        "罗兹"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "deil-s-wright": {
+      "file": "戴尔·赖特个人介绍.md",
+      "group": "central-local",
+      "representative": [
+        {
+          "title": "理解政府间关系",
+          "year": 1978
+        }
+      ],
+      "aliases": [
+        "戴尔·赖特",
+        "Deil S. Wright",
+        "Deil Wright",
+        "Wright",
+        "赖特"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "allen": {
+      "file": "艾伦个人介绍.md",
+      "group": "central-local",
+      "representative": [
+        {
+          "title": "布莱克维尔政治学百科全书",
+          "year": 1987
+        }
+      ],
+      "aliases": [
+        "艾伦",
+        "Allen"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "andree-lajoie": {
+      "file": "拉焦尔个人介绍.md",
+      "group": "central-local",
+      "representative": [
+        {
+          "title": "区域行政结构：魁北克的非集中化与分权",
+          "year": 1968
+        }
+      ],
+      "aliases": [
+        "安德蕾·拉焦尔",
+        "Andrée Lajoie",
+        "Lajoie",
+        "拉焦尔"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "joshua-toulmin-smith": {
+      "file": "乔舒亚·图尔明·史密斯个人介绍.md",
+      "group": "central-local",
+      "representative": [
+        {
+          "title": "地方自治与中央集权",
+          "year": 1851
+        },
+        {
+          "title": "教区：其义务与权力、官员与职责",
+          "year": 1854
+        }
+      ],
+      "aliases": [
+        "乔舒亚·图尔明·史密斯",
+        "Joshua Toulmin Smith"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    },
+    "john-hales": {
+      "file": "约翰·黑尔斯个人介绍.md",
+      "group": "central-local",
+      "representative": [
+        {
+          "title": "英吉利王国公共福利论",
+          "year": 1549
+        }
+      ],
+      "aliases": [
+        "约翰·黑尔斯",
+        "John Hales",
+        "Hales",
+        "黑尔斯"
+      ],
+      "pinyin": {
+        "full": "",
+        "initials": ""
+      }
+    }
+  },
+  "corrections": []
+}

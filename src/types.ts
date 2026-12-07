@@ -1,0 +1,143 @@
+export type Inline = { text: string; bold?: boolean };
+
+export type Block =
+  | { t: "p"; inl: Inline[] }
+  | { t: "quote"; inl: Inline[] }
+  | { t: "list"; ordered: boolean; items: { inl: Inline[] }[] }
+  | { t: "table"; head: Inline[][]; rows: Inline[][][] };
+
+export interface SubSection {
+  title: string;
+  blocks: Block[];
+  id: string;
+}
+
+export interface Section {
+  key: string;
+  title: string;
+  blocks: Block[];
+  subs: SubSection[];
+}
+
+export type RelationType = "origin" | "influence" | "collaboration" | "competition";
+
+export interface Relation {
+  slug: string;
+  type: RelationType;
+  note: string;
+  dir: "toSelf" | "fromSelf" | "both";
+  source: string;
+  target: string;
+}
+
+export interface TimelineEntry {
+  year: string;
+  age: string;
+  event: string;
+  significance: string;
+  sortYear: number | null;
+  span: boolean;
+}
+
+export interface Work {
+  year: string;
+  title: string;
+  kind: string;
+  summary: string;
+  sortYear: number | null;
+  representative?: boolean;
+}
+
+export interface RepresentativeWork {
+  title: string;
+  year: number | null;
+}
+
+export interface Person {
+  slug: string;
+  name: string;
+  en: string;
+  aliases: string[];
+  pinyin: { full: string; initials: string };
+  birth: number | null;
+  death: number | null;
+  yearsDisplay: string;
+  yearsPending: boolean;
+  group: string;
+  periodId: string | null;
+  representative: RepresentativeWork[];
+  quote: { text: string; source: string; paraphrased: boolean };
+  oneLiner: string;
+  context: string;
+  coreQuestion: string;
+  coreContribution: string;
+  sections: Section[];
+  timeline: TimelineEntry[];
+  works: Work[];
+  thoughts: SubSection[];
+  relations: {
+    origins: Relation[];
+    influences: Relation[];
+    collaborations: Relation[];
+    competitions: Relation[];
+  };
+  relationCount: number;
+  chars: number;
+  sourceFile: string;
+  sectionsFound: Record<string, boolean>;
+}
+
+export interface Period {
+  id: string;
+  name: string;
+  short?: string;
+  start: number;
+  end: number;
+  color: string;
+}
+
+export interface Group {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface Milestone {
+  year: number;
+  label: string;
+}
+
+export interface Edge {
+  type: RelationType;
+  source: string;
+  target: string;
+  note: string;
+}
+
+export interface Site {
+  site: {
+    title: string;
+    titleEn: string;
+    discipline: string;
+    tagline: string;
+    description: string;
+  };
+  periods: Period[];
+  milestones: Milestone[];
+  groups: Group[];
+  stats: {
+    persons: number;
+    groups: number;
+    edges: number;
+    pairs: number;
+    chars: number;
+    spanStart: number;
+    spanLabel: string;
+    yearMin: number;
+    yearMax: number;
+  };
+  people: Person[];
+  edges: Edge[];
+}
+
+export type RelationKey = "origins" | "influences" | "collaborations" | "competitions";

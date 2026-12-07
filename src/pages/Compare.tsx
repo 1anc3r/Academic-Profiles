@@ -1,0 +1,155 @@
+import { useEffect, useMemo } from "react";
+import type { CSSProperties, JSX } from "react";
+import { formatYear, groupOf, personBySlug, relationSummary, representativeLabel, site } from "../data";
+import { navigate } from "../lib/router";
+import type { Person } from "../types";
+
+const ROWS = [
+  { key: "line", label: "一句话定位" },
+  { key: "context", label: "历史坐标" },
+  { key: "question", label: "核心问题" },
+  { key: "contribution", label: "核心贡献" },
+  { key: "thoughts", label: "学术思想" },
+  { key: "works", label: "代表著作" },
+  { key: "relations", label: "学术脉络" },
+] as const;
+
+function cellValue(person: Person, key: (typeof ROWS)[number]["key"]): string {
+  switch (key) {
+    case "line":
+      return person.oneLiner;
+    case "context":
+      return person.context;
+    case "question":
+      return person.coreQuestion;
+    case "contribution":
+      return person.coreContribution;
+    case "thoughts":
+      return person.thoughts.map((t) => t.title.replace(/^（[一二三四五六七八九十]+）\s*/, "")).join("；");
+    case "works":
+      return person.representative.length
+        ? person.representative.map(representativeLabel).join("、")
+        : person.works[0]
+          ? `《${person.works[0].title}》（${
+              person.works[0].sortYear !== null ? formatYear(person.works[0].sortYear) : person.works[0].year
+            }）`
+          : "未登记";
+    case "relations":
+      return relationSummary(person);
+    default:
+      return "";
+  }
+}
+
+function normalize(value: string): string {
+  return value.replace(/\s+/g, "").replace(/[《》（）()、，。；：·-]/g, "").toLowerCase();
+}
+
+export function ComparePage({ ids }: { ids: string[] }): JSX.Element {
+  const selected = useMemo(
+    () => ids.filter((id, i) => personBySlug.has(id) && ids.indexOf(id) === i).slice(0, 3),
+    [ids],
+  );
+  const people = selected.map((id) => personBySlug.get(id)!).filter(Boolean);
+
+  // 若 URL 里含无效 id 或超过 3 个，规范化回写
+  useEffect(() => {
+    if (selected.join(",") !== ids.join(",")) {
+      navigate(selected.length ? `/compare?ids=${selected.join(",")}` : "/compare", true);
+    }
+  }, [ids, selected]);
+
+  function toggle(slug: string): void {
+    const next = selected.includes(slug)
+      ? selected.filter((s) => s !== slug)
+      : [...selected, slug].slice(-3);
+    navigate(next.length ? `/compare?ids=${next.join(",")}` : "/compare", true);
+  }
+
+  const diffs = ROWS.map((row) => new Set(people.map((p) => normalize(cellValue(p, row.key)))).size > 1);
+
+  return (
+    <div className="compare-page">
+      <header className="page-head">
+        <p className="eyebrow">COMPARE · {site.site.discipline}</p>
+        <h1 className="page-title">对照</h1>
+        <p className="page-lead">
+          把两到三位学术人物并排放在同一张表里对照。
+        </p>
+      </header>
+
+      <section className="compare-picker" aria-label="选择要对比的人物">
+        <div className="picker-head">
+          <span className="filter-label">选择人物</span>
+          <span className="section-note">
+            已选 {selected.length} / 3 {selected.length > 0 && <button type="button" className="link-btn" onClick={() => navigate("/compare", true)}>清空</button>}
+          </span>
+        </div>
+        <div className="picker-grid">
+          {site.people.map((p) => {
+            const active = selected.includes(p.slug);
+            const g = groupOf(p);
+            return (
+              <button
+                key={p.slug}
+                type="button"
+                className={active ? "picker-card is-active" : "picker-card"}
+                aria-pressed={active}
+                style={{ "--pick": g?.color } as CSSProperties}
+                onClick={() => toggle(p.slug)}
+              >
+                <span className="picker-name">{p.name}</span>
+                <span className="picker-meta">
+                  {p.yearsDisplay} · {g?.name}
+                </span>
+                <span className="picker-mark" aria-hidden="true">
+                  {active ? "✓" : "+"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {people.length >= 2 ? (
+        <div className="compare-table-wrap" role="region" aria-label="人物对照表" tabIndex={0}>
+          <table className="compare-table">
+            <thead>
+              <tr>
+                <th className="th-row" scope="col">
+                  对照项
+                </th>
+                {people.map((p) => (
+                  <th key={p.slug} scope="col">
+                    <a className="ch-name" href={`#/p/${p.slug}`}>
+                      {p.name}
+                    </a>
+                    <span className="ch-meta">{p.yearsDisplay}</span>
+                    <span className="ch-meta">{groupOf(p)?.name}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {ROWS.map((row, ri) => (
+                <tr key={row.key} className={diffs[ri] ? "is-diff" : undefined}>
+                  <th scope="row" className="th-row">
+                    {row.label}
+                  </th>
+                  {people.map((p) => (
+                    <td key={p.slug}>{cellValue(p, row.key)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="compare-hint">
+          <p className="compare-hint-title">再选 {2 - people.length} 位，即可开始对照</p>
+          <p>候选为完整的 {site.people.length} 位库内人物。对照表覆盖定位、历史坐标、核心问题、核心贡献、学术思想、代表著作、学术脉络。</p>
+        </div>
+      )}
+    </div>
+  );
+}

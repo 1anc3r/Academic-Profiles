@@ -1,0 +1,8 @@
+node_modules/
+dist/
+src/generated/
+*.local
+.DS_Store
+
+# 本地截图存档（未在文档中引用，体积大）
+shots/

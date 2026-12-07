@@ -1,0 +1,83 @@
+import { useState } from "react";
+import type { CSSProperties, JSX } from "react";
+import { groupOf, personBySlug, relationMeta, relationKeys, relationsOf } from "../data";
+import { href } from "../lib/router";
+import type { Person, RelationKey } from "../types";
+
+function Group({ person, kind }: { person: Person; kind: RelationKey }): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const meta = relationMeta[kind];
+  const relations = relationsOf(person.slug)[kind];
+  const names = relations
+    .map((r) => personBySlug.get(r.slug))
+    .filter((p): p is Person => Boolean(p));
+
+  return (
+    <div className={`rt-group rt-${kind} ${open ? "is-open" : ""}`}>
+      <button
+        type="button"
+        className="rt-head"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        style={{ "--rt-color": meta.color } as CSSProperties}
+      >
+        <span className="rt-title">{meta.short}</span>
+        <span className="rt-count">{relations.length}</span>
+        <span className="rt-chevron" aria-hidden="true">
+          {open ? "−" : "+"}
+        </span>
+      </button>
+      {open && (
+        <ul className="rt-list">
+          {names.length === 0 && <li className="rt-empty">档案正文未列出库内{meta.short}。</li>}
+          {names.map((other) => {
+            const rel = relations.find((r) => r.slug === other.slug);
+            return (
+              <li key={other.slug}>
+                <a href={href(`/p/${other.slug}`)} title={rel?.note}>
+                  <span className="rt-name">{other.name}</span>
+                  <span className="rt-years">{other.yearsDisplay}</span>
+                </a>
+                {rel?.note && <p className="rt-note">{rel.note}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function RelationTree({ person }: { person: Person }): JSX.Element {
+  const group = groupOf(person);
+  const grouped = relationsOf(person.slug);
+  const total = relationKeys.reduce((n, key) => n + grouped[key].length, 0);
+  return (
+    <section className="relation-tree" aria-label={`${person.name}的学术脉络树`}>
+      <div className="rt-grid">
+        <div className="rt-cell rt-cell-top">
+          <Group person={person} kind="origins" />
+        </div>
+        <div className="rt-cell rt-cell-left">
+          <Group person={person} kind="collaborations" />
+        </div>
+        <div className="rt-center">
+          <span className="rt-center-kicker">学术脉络</span>
+          <strong className="rt-center-name">{person.name}</strong>
+          <span className="rt-center-meta">
+            {person.yearsDisplay} · {group?.name ?? "未分派"} · {total} 条库内关系
+          </span>
+        </div>
+        <div className="rt-cell rt-cell-right">
+          <Group person={person} kind="competitions" />
+        </div>
+        <div className="rt-cell rt-cell-bottom">
+          <Group person={person} kind="influences" />
+        </div>
+      </div>
+      <p className="rt-hint">
+        渊源在上、影响在下、合作在左、竞争在右；点分组可展开，人名可跳到对应档案。只显示本库内可成链的关系。
+      </p>
+    </section>
+  );
+}
