@@ -34,14 +34,17 @@ export function Header({ route, onSearch }: { route: Route; onSearch: () => void
             </a>
           ))}
         </nav>
-        <div className="header-actions">
-          <button type="button" className="search-button" onClick={onSearch} aria-label="搜索全站">
-            <span aria-hidden="true">⌕</span>
-            <span className="search-button-text">搜索</span>
-            <kbd>/</kbd>
-          </button>
-          <ThemeToggle />
-        </div>
+          <div className="header-actions">
+            <button type="button" className="search-button" onClick={onSearch} aria-label="搜索全站">
+              <svg className="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <span className="search-button-text">搜索</span>
+              <kbd>/</kbd>
+            </button>
+            <ThemeToggle />
+          </div>
       </div>
     </header>
   );

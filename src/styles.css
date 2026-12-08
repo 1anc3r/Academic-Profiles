@@ -369,6 +369,17 @@ code {
   transition: border-color 0.15s, color 0.15s;
 }
 
+.search-button svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
 .search-button:hover {
   border-color: var(--accent);
   color: var(--accent);
