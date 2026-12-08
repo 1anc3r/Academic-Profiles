@@ -248,6 +248,16 @@ code {
   color: var(--accent);
 }
 
+.icon-button svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .link-btn {
   border: none;
   background: none;
