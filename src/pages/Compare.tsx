@@ -1,7 +1,9 @@
-import { Fragment, useEffect, useMemo } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, JSX } from "react";
 import { formatYear, groupOf, personBySlug, relationSummary, relationSummaryText, representativeLabel, site } from "../data";
+import { PeopleSearch } from "../components/PeopleSearch";
 import { navigate } from "../lib/router";
+import { personMatches } from "../lib/search";
 import type { Person } from "../types";
 
 const ROWS = [
@@ -110,6 +112,14 @@ export function ComparePage({ ids }: { ids: string[] }): JSX.Element {
 
   const diffs = ROWS.map((row) => new Set(people.map((p) => normalize(cellText(p, row.key)))).size > 1);
 
+  const [query, setQuery] = useState("");
+  const matched = useMemo(() => site.people.filter((p) => personMatches(p, query)), [query]);
+  // 已选中的始终留在候选里，免得被搜索词挡住、无法取消
+  const candidates = useMemo(
+    () => site.people.filter((p) => selected.includes(p.slug) || personMatches(p, query)),
+    [selected, query],
+  );
+
   return (
     <div className="compare-page">
       <header className="page-head">
@@ -127,8 +137,12 @@ export function ComparePage({ ids }: { ids: string[] }): JSX.Element {
             已选 {selected.length} / 3 {selected.length > 0 && <button type="button" className="link-btn" onClick={() => navigate("/compare", true)}>清空</button>}
           </span>
         </div>
+        <PeopleSearch value={query} onChange={setQuery} shown={matched.length} total={site.people.length} />
+        {candidates.length === 0 && (
+          <p className="picker-empty">没有匹配「{query.trim()}」的人物，换个名字、拼音或著作试试。</p>
+        )}
         <div className="picker-grid">
-          {site.people.map((p) => {
+          {candidates.map((p) => {
             const active = selected.includes(p.slug);
             const g = groupOf(p);
             return (

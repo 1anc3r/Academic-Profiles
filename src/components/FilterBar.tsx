@@ -54,7 +54,6 @@ export function FilterBar({
             onClick={() => onGroup(group === g.id ? null : g.id)}
             aria-pressed={group === g.id}
           >
-            <span className="chip-dot" aria-hidden="true" />
             {g.name}
             <span className="chip-count">{countGroup(g.id)}</span>
           </button>

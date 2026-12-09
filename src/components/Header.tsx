@@ -19,7 +19,7 @@ export function Header({ route, onSearch }: { route: Route; onSearch: () => void
         <a className="brand" href={href("/")}>
           <span className="brand-title">{site.site.title}</span>
           <span className="brand-sub">
-            {site.site.titleEn} · {site.site.discipline}
+            {site.site.titleEn}
           </span>
         </a>
         <nav className="main-nav" aria-label="主导航">

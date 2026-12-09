@@ -69,9 +69,11 @@ export function App(): JSX.Element {
       </main>
       <footer className="site-footer">
         <p>
-          {site.site.title} · {site.site.discipline} · <a href="#/about">关于本站</a>
+          {site.site.title} · <a href="#/about">关于本站</a>
         </p>
-        <p className="footer-meta">by 1anc3r</p>
+        <p className="footer-meta">
+          <a href="https://github.com/1anc3r" target="_blank" rel="noopener">github.com/1anc3r ↗</a>
+        </p>
       </footer>
       <BottomTabs route={route} />
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}

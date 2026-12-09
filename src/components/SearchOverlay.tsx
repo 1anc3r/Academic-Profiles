@@ -96,7 +96,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }): JSX.Element
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索姓名、别名、拼音、著作、思想、流派"
+            placeholder="搜索中英文姓名、别名、拼音、著作、思想、流派"
             aria-label="搜索关键词"
             autoComplete="off"
           />

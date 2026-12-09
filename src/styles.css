@@ -445,7 +445,6 @@ code {
 }
 
 .hero-lead {
-  max-width: 800px;
   font-size: 16.5px;
   line-height: 1.9;
   color: var(--ink-soft);
@@ -787,7 +786,6 @@ code {
 }
 
 .page-lead {
-  max-width: 820px;
   font-size: 15.5px;
   line-height: 1.9;
   color: var(--ink-soft);
@@ -2060,6 +2058,12 @@ code {
   max-height: 310px;
   overflow-y: auto;
   padding-right: 4px;
+}
+
+.picker-empty {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .picker-card {
