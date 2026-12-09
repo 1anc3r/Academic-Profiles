@@ -94,6 +94,7 @@ export function PersonPage({ person, q }: { person: Person; q: string | null }):
   const life = person.sections.find((s) => s.key === "life");
   const works = person.sections.find((s) => s.key === "works");
   const thoughts = person.sections.find((s) => s.key === "thoughts");
+  const relations = person.sections.find((s) => s.key === "relations");
 
   return (
     <div className="person-page">
@@ -211,6 +212,13 @@ export function PersonPage({ person, q }: { person: Person; q: string | null }):
               仅呈现档案库内的关联；上为渊源、下为影响、左为合作、右为竞争。点击“展开”查看说明并可跳转。
             </p>
             <RelationTree person={person} />
+            
+            {relations?.subs.map((sub) => (
+              <div key={sub.id} className="relation-source-block">
+                  <h3 className="relation-source-title">{cleanTitle(sub.title)}</h3>
+                  <Blocks blocks={sub.blocks} hl={q ?? undefined} />
+              </div>
+            ))}
           </section>
 
           <p className="source-note">档案来源：content/{person.sourceFile} · 编者整理，事实与评价以原始出版物为准。</p>
