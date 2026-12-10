@@ -69,7 +69,7 @@ export function computeLayout(
           dy = (random() - 0.5) * 0.01;
           d = Math.hypot(dx, dy);
         }
-        const force = (k * k) / d;
+        const force = (k * k) / d * 1.5;
         const ux = dx / d;
         const uy = dy / d;
         disp[i].x += ux * force;
