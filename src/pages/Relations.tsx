@@ -6,9 +6,24 @@ import { PeopleSearch } from "../components/PeopleSearch";
 import { groupOf, personBySlug, periodOf, relationMeta, relationsOf, site } from "../data";
 import { href } from "../lib/router";
 import { personMatches } from "../lib/search";
-import type { RelationType } from "../types";
+import type { Edge, RelationType } from "../types";
 
 const RELATION_TYPES: RelationType[] = ["origin", "influence", "collaboration", "competition"];
+
+/* 同一对人物只画一条边：A 档案里的「渊源 B」与 B 档案里的「影响 A」是同一条关系，
+   同两人也可能同时出现在合作与竞争里。合并时按这个顺序取优先级最高的一条。 */
+const EDGE_ORDER: RelationType[] = ["origin", "influence", "collaboration", "competition"];
+
+function mergePairs(list: Edge[]): Edge[] {
+  const kept = new Map<string, Edge>();
+  for (const edge of list) {
+    /* 无向键：正反方向视为同一对人物 */
+    const key = edge.source < edge.target ? `${edge.source}|${edge.target}` : `${edge.target}|${edge.source}`;
+    const prev = kept.get(key);
+    if (!prev || EDGE_ORDER.indexOf(edge.type) < EDGE_ORDER.indexOf(prev.type)) kept.set(key, edge);
+  }
+  return [...kept.values()];
+}
 
 const TYPE_META: Record<RelationType, { label: string; color: string; legend: string }> = {
   origin: { label: "渊源", color: "#7a6a4f", legend: "师承、思想来源，单向箭头指向前辈" },
@@ -41,14 +56,12 @@ export function RelationsPage(): JSX.Element {
   );
 
   const slugs = useMemo(() => new Set(people.map((p) => p.slug)), [people]);
-  const edges = useMemo(
-    () => site.edges.filter((e) => types.has(e.type) && slugs.has(e.source) && slugs.has(e.target)),
-    [types, slugs],
-  );
-  const pairCount = useMemo(
-    () => new Set(edges.map((e) => [e.source, e.target].sort().join("|"))).size,
-    [edges],
-  );
+  /* 当前筛选范围内（不看类型开关）的边，用于关系类型 chip 的计数 */
+  const scopedEdges = useMemo(() => site.edges.filter((e) => slugs.has(e.source) && slugs.has(e.target)), [slugs]);
+  const mergedScoped = useMemo(() => mergePairs(scopedEdges), [scopedEdges]);
+  /* 先按类型开关过滤再合并：关掉「影响」后，同一对人物可由「渊源」顶上 */
+  const edges = useMemo(() => mergePairs(scopedEdges.filter((e) => types.has(e.type))), [scopedEdges, types]);
+  const pairCount = edges.length;
 
   useEffect(() => {
     if (selected && !slugs.has(selected)) setSelected(null);
@@ -88,7 +101,7 @@ export function RelationsPage(): JSX.Element {
   const person = selected ? personBySlug.get(selected) : undefined;
   const groupInfo = person ? groupOf(person) : undefined;
   const periodInfo = person ? periodOf(person) : undefined;
-  const typeCount = (t: RelationType) => site.edges.filter((e) => e.type === t && slugs.has(e.source) && slugs.has(e.target)).length;
+  const typeCount = (t: RelationType) => mergedScoped.filter((e) => e.type === t).length;
 
   return (
     <div className="relations-page">
@@ -226,7 +239,8 @@ export function RelationsPage(): JSX.Element {
                 ))}
               </ul>
               <p className="panel-foot">
-                当前显示 {people.length} 人 · {pairCount} 组关系 · {edges.length} 条类型边。点左侧任一节点，查看此人的关系分栏。
+                当前显示 {people.length} 人 · {pairCount} 组关系。同一对人物只画一条边，按渊源、影响、合作、竞争的顺序取其一。
+                点左侧任一节点，查看此人的关系分栏。
               </p>
             </div>
           )}
