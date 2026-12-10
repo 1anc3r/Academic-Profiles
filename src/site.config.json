@@ -422,6 +422,35 @@
         "initials": "yhstytml"
       }
     },
+    "robert-a-dahl": {
+      "file": "罗伯特·达尔个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "民主理论的前言",
+          "year": 1956
+        },
+        {
+          "title": "谁统治？美国城市中的民主与权力",
+          "year": 1961
+        },
+        {
+          "title": "多头政治：参与和反对",
+          "year": 1971
+        }
+      ],
+      "aliases": [
+        "罗伯特·A. 达尔",
+        "Robert A. Dahl",
+        "Robert Dahl",
+        "Dahl",
+        "A. 达尔"
+      ],
+      "pinyin": {
+        "full": "luo bo te da er",
+        "initials": "lbtde"
+      }
+    },
     "adam-smith": {
       "file": "亚当·斯密个人介绍.md",
       "group": "political-economy",
@@ -844,6 +873,30 @@
         "initials": "lbtmd"
       }
     },
+    "talcott-parsons": {
+      "file": "塔尔科特·帕森斯个人介绍.md",
+      "group": "behavioral",
+      "representative": [
+        {
+          "title": "社会行动的结构",
+          "year": 1937
+        },
+        {
+          "title": "社会系统",
+          "year": 1951
+        }
+      ],
+      "aliases": [
+        "塔尔科特·帕森斯",
+        "Talcott Parsons",
+        "Parsons",
+        "帕森斯"
+      ],
+      "pinyin": {
+        "full": "ta er ke te pa sen si",
+        "initials": "tektpss"
+      }
+    },
     "james-g-march": {
       "file": "詹姆斯·G·马奇个人介绍.md",
       "group": "behavioral",
@@ -922,6 +975,35 @@
       "pinyin": {
         "full": "jia bu li ai er a er meng de",
         "initials": "jblaeaemd"
+      }
+    },
+    "g-bingham-powell": {
+      "file": "小G·宾厄姆·鲍威尔个人介绍.md",
+      "group": "behavioral",
+      "representative": [
+        {
+          "title": "比较政治：一种发展取向",
+          "year": 1966
+        },
+        {
+          "title": "当代民主国家：参与、稳定与暴力",
+          "year": 1982
+        },
+        {
+          "title": "选举作为民主的工具：多数主义与比例主义的愿景",
+          "year": 2000
+        }
+      ],
+      "aliases": [
+        "小G·宾厄姆·鲍威尔",
+        "G. Bingham Powell",
+        "Bingham Powell",
+        "Powell",
+        "鲍威尔"
+      ],
+      "pinyin": {
+        "full": "xiao bin e mu bao wei er",
+        "initials": "xbembwe"
       }
     },
     "david-easton": {
@@ -1316,6 +1398,346 @@
         "initials": "yhfrst"
       }
     },
+    "bryan-d-jones": {
+      "file": "布莱恩·琼斯个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "美国政治中的议程与不稳定性",
+          "year": 1993
+        },
+        {
+          "title": "注意力的政治：政府如何为问题排序",
+          "year": 2005
+        },
+        {
+          "title": "大扩展：政策议程的扩张如何改造美国政治",
+          "year": 2019
+        }
+      ],
+      "aliases": [
+        "布莱恩·D·琼斯",
+        "Bryan D. Jones",
+        "Bryan Jones",
+        "Jones",
+        "琼斯"
+      ],
+      "pinyin": {
+        "full": "bu lai en qiong si",
+        "initials": "bleqs"
+      }
+    },
+    "larry-n-gerston": {
+      "file": "拉雷·N·格斯顿个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "公共政策的制定：过程与原则",
+          "year": 1997
+        }
+      ],
+      "aliases": [
+        "拉雷·N·格斯顿",
+        "Larry N. Gerston",
+        "Larry Gerston",
+        "Gerston",
+        "格斯顿"
+      ],
+      "pinyin": {
+        "full": "la lei ge si dun",
+        "initials": "llgsd"
+      }
+    },
+    "thomas-r-dye": {
+      "file": "托马斯·R·戴伊个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "民主的反讽",
+          "year": 1970
+        },
+        {
+          "title": "理解公共政策",
+          "year": 1972
+        }
+      ],
+      "aliases": [
+        "托马斯·R·戴伊",
+        "Thomas R. Dye",
+        "Thomas Dye",
+        "Dye",
+        "戴伊"
+      ],
+      "pinyin": {
+        "full": "tuo ma si dai yi",
+        "initials": "tmsdy"
+      }
+    },
+    "stuart-s-nagel": {
+      "file": "斯图尔特·S·那格尔个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "政策研究百科全书",
+          "year": 1983
+        },
+        {
+          "title": "超级最优方案与双赢政策",
+          "year": 1997
+        }
+      ],
+      "aliases": [
+        "斯图尔特·S·那格尔",
+        "Stuart S. Nagel",
+        "Stuart Nagel",
+        "Nagel",
+        "那格尔"
+      ],
+      "pinyin": {
+        "full": "si tu er te na ge er",
+        "initials": "stetnge"
+      }
+    },
+    "jeffrey-l-pressman": {
+      "file": "杰弗里·L·普雷斯曼个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "执行",
+          "year": 1973
+        }
+      ],
+      "aliases": [
+        "杰弗里·L·普雷斯曼",
+        "Jeffrey L. Pressman",
+        "Jeffrey Pressman",
+        "Pressman",
+        "普雷斯曼"
+      ],
+      "pinyin": {
+        "full": "jie fu li pu lei si man",
+        "initials": "jflplsm"
+      }
+    },
+    "paul-a-sabatier": {
+      "file": "保罗·萨巴蒂尔个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "政策变迁与学习：倡议联盟框架",
+          "year": 1993
+        },
+        {
+          "title": "政策过程理论",
+          "year": 1999
+        }
+      ],
+      "aliases": [
+        "保罗·A·萨巴蒂尔",
+        "Paul A. Sabatier",
+        "Paul Sabatier",
+        "Sabatier",
+        "萨巴蒂尔"
+      ],
+      "pinyin": {
+        "full": "bao luo sa ba di er",
+        "initials": "blsbde"
+      }
+    },
+    "donald-s-van-meter": {
+      "file": "唐纳德·S·范米特个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "政策执行过程：一个概念框架",
+          "year": 1975
+        }
+      ],
+      "aliases": [
+        "唐纳德·S·范米特",
+        "Donald S. Van Meter",
+        "Donald Van Meter",
+        "Meter",
+        "范米特"
+      ],
+      "pinyin": {
+        "full": "tang na de fan mi te",
+        "initials": "tndfmt"
+      }
+    },
+    "charles-d-elder": {
+      "file": "查尔斯·D·埃尔德个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "参与美国政治：议程建构的动力",
+          "year": 1972
+        },
+        {
+          "title": "符号的政治用途",
+          "year": 1983
+        },
+        {
+          "title": "任期限制的政治与制度效应",
+          "year": 2004
+        }
+      ],
+      "aliases": [
+        "查尔斯·D·埃尔德",
+        "Charles D. Elder",
+        "Charles Elder",
+        "Elder",
+        "埃尔德"
+      ],
+      "pinyin": {
+        "full": "cha er si ai er de",
+        "initials": "cesaed"
+      }
+    },
+    "roger-w-cobb": {
+      "file": "罗杰·W·科布个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "参与美国政治：议程建构的动力",
+          "year": 1972
+        },
+        {
+          "title": "符号的政治用途",
+          "year": 1983
+        },
+        {
+          "title": "问题界定政治学",
+          "year": 1994
+        }
+      ],
+      "aliases": [
+        "罗杰·W·科布",
+        "Roger W. Cobb",
+        "Roger Cobb",
+        "Cobb",
+        "科布"
+      ],
+      "pinyin": {
+        "full": "luo jie ke bu",
+        "initials": "ljkb"
+      }
+    },
+    "aaron-wildavsky": {
+      "file": "艾伦·威尔达夫斯基个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "预算过程的政治",
+          "year": 1964
+        },
+        {
+          "title": "执行",
+          "year": 1973
+        },
+        {
+          "title": "风险与文化",
+          "year": 1982
+        }
+      ],
+      "aliases": [
+        "艾伦·威尔达夫斯基",
+        "Aaron Wildavsky",
+        "Wildavsky",
+        "威尔达夫斯基"
+      ],
+      "pinyin": {
+        "full": "ai lun wei er da fu si ji",
+        "initials": "alwedfsj"
+      }
+    },
+    "james-e-anderson": {
+      "file": "詹姆斯·E. 安德森个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "公共政策制定",
+          "year": 1975
+        },
+        {
+          "title": "美国的公共政策与政治",
+          "year": 1978
+        },
+        {
+          "title": "公共政策制定：导论",
+          "year": 1990
+        }
+      ],
+      "aliases": [
+        "詹姆斯·E. 安德森",
+        "James E. Anderson",
+        "James Anderson",
+        "Anderson",
+        "E. 安德森"
+      ],
+      "pinyin": {
+        "full": "zhan mu si an de sen",
+        "initials": "zmsads"
+      }
+    },
+    "egon-g-guba": {
+      "file": "埃根·G·古巴个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "有效的评价",
+          "year": 1981
+        },
+        {
+          "title": "自然主义探究",
+          "year": 1985
+        },
+        {
+          "title": "第四代评估",
+          "year": 1989
+        }
+      ],
+      "aliases": [
+        "埃根·G·古巴",
+        "Egon G. Guba",
+        "Egon Guba",
+        "Guba",
+        "古巴"
+      ],
+      "pinyin": {
+        "full": "ai gen gu ba",
+        "initials": "aggb"
+      }
+    },
+    "yvonna-s-lincoln": {
+      "file": "伊芳娜·S·林肯个人介绍.md",
+      "group": "policy",
+      "representative": [
+        {
+          "title": "自然主义探究",
+          "year": 1985
+        },
+        {
+          "title": "第四代评估",
+          "year": 1989
+        },
+        {
+          "title": "质性研究手册",
+          "year": 1994
+        }
+      ],
+      "aliases": [
+        "伊芳娜·S·林肯",
+        "Yvonna S. Lincoln",
+        "Yvonna Lincoln",
+        "Lincoln",
+        "林肯"
+      ],
+      "pinyin": {
+        "full": "yi fang na lin ken",
+        "initials": "yfnlk"
+      }
+    },
     "陈振明": {
       "file": "陈振明个人介绍.md",
       "group": "policy",
@@ -1335,6 +1757,35 @@
       "pinyin": {
         "full": "chen zhen ming",
         "initials": "czm"
+      }
+    },
+    "william-a-niskanen": {
+      "file": "威廉·A·尼斯卡宁个人介绍.md",
+      "group": "public-choice",
+      "representative": [
+        {
+          "title": "官僚制与代议制政府",
+          "year": 1971
+        },
+        {
+          "title": "里根经济学：内部记录",
+          "year": 1988
+        },
+        {
+          "title": "专制、民主与最优政府",
+          "year": 2003
+        }
+      ],
+      "aliases": [
+        "威廉·A·尼斯卡宁",
+        "William A. Niskanen",
+        "William Niskanen",
+        "Niskanen",
+        "尼斯卡宁"
+      ],
+      "pinyin": {
+        "full": "wei lian ni si ka ning",
+        "initials": "wlnskn"
       }
     },
     "elinor-ostrom": {
@@ -1487,6 +1938,54 @@
         "initials": "klstfhd"
       }
     },
+    "ted-gaebler": {
+      "file": "特德·盖布勒个人介绍.md",
+      "group": "npm",
+      "representative": [
+        {
+          "title": "重塑政府",
+          "year": 1992
+        }
+      ],
+      "aliases": [
+        "特德·盖布勒",
+        "Ted Gaebler",
+        "Gaebler",
+        "盖布勒"
+      ],
+      "pinyin": {
+        "full": "te de gai bu le",
+        "initials": "tdgbl"
+      }
+    },
+    "david-osborne": {
+      "file": "戴维·奥斯本个人介绍.md",
+      "group": "npm",
+      "representative": [
+        {
+          "title": "民主的实验室",
+          "year": 1988
+        },
+        {
+          "title": "重塑政府",
+          "year": 1992
+        },
+        {
+          "title": "政府的代价",
+          "year": 2004
+        }
+      ],
+      "aliases": [
+        "戴维·奥斯本",
+        "David Osborne",
+        "Osborne",
+        "奥斯本"
+      ],
+      "pinyin": {
+        "full": "dai wei ao si ben",
+        "initials": "dwasb"
+      }
+    },
     "robert-b-denhardt": {
       "file": "罗伯特·登哈特个人介绍.md",
       "group": "new-public-service",
@@ -1576,6 +2075,35 @@
       "pinyin": {
         "full": "luo de li ke a se wei lian luo zi",
         "initials": "ldlkaswllz"
+      }
+    },
+    "b-guy-peters": {
+      "file": "B. 盖伊·彼得斯个人介绍.md",
+      "group": "governance",
+      "representative": [
+        {
+          "title": "官僚制政治",
+          "year": 1978
+        },
+        {
+          "title": "治理的未来：四种新兴模式",
+          "year": 1996
+        },
+        {
+          "title": "政治科学中的制度理论：新制度主义",
+          "year": 1999
+        }
+      ],
+      "aliases": [
+        "B. 盖伊·彼得斯",
+        "B. Guy Peters",
+        "Guy Peters",
+        "Peters",
+        "彼得斯"
+      ],
+      "pinyin": {
+        "full": "gai yi bi de si",
+        "initials": "gybds"
       }
     },
     "deil-s-wright": {
