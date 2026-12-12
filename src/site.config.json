@@ -9,7 +9,7 @@
   "periods": [
     {
       "id": "period-1400",
-      "name": "思想启蒙",
+      "name": "西方近现代政治思想与公共行政学前史",
       "short": "思想启蒙",
       "start": 1400,
       "end": 1887,
@@ -25,7 +25,7 @@
     },
     {
       "id": "classic",
-      "name": "传统行政学鼎盛",
+      "name": "传统行政学鼎盛与组织行为研究兴起",
       "short": "传统行政学鼎盛",
       "start": 1922,
       "end": 1947,
@@ -33,7 +33,7 @@
     },
     {
       "id": "behavioral",
-      "name": "行为主义、政策科学兴起",
+      "name": "行为科学行政学确立与政策科学孕育",
       "short": "行为主义、政策科学",
       "start": 1947,
       "end": 1968,
@@ -49,16 +49,16 @@
     },
     {
       "id": "npm",
-      "name": "新公共管理发展时期",
+      "name": "新公共管理实践兴起与扩散",
       "short": "新公共管理",
       "start": 1979,
       "end": 2000,
       "color": "#9a5f52"
     },
     {
-      "id": "new-public-service",
-      "name": "新公共服务与数字治理时期",
-      "short": "新公共服务",
+      "id": "period-2000",
+      "name": "新公共服务兴起与治理理论多元发展",
+      "short": "新公共服务兴起与治理理论多元",
       "start": 2000,
       "end": 2026,
       "color": "#44536b"
@@ -425,35 +425,6 @@
       "pinyin": {
         "full": "yue han si tu ya te mu le",
         "initials": "yhstytml"
-      }
-    },
-    "robert-a-dahl": {
-      "file": "罗伯特·达尔个人介绍.md",
-      "group": "political-philosophy",
-      "representative": [
-        {
-          "title": "民主理论的前言",
-          "year": 1956
-        },
-        {
-          "title": "谁统治？美国城市中的民主与权力",
-          "year": 1961
-        },
-        {
-          "title": "多头政治：参与和反对",
-          "year": 1971
-        }
-      ],
-      "aliases": [
-        "罗伯特·A. 达尔",
-        "Robert A. Dahl",
-        "Robert Dahl",
-        "Dahl",
-        "A. 达尔"
-      ],
-      "pinyin": {
-        "full": "luo bo te da er",
-        "initials": "lbtde"
       }
     },
     "vilfredo-pareto": {
@@ -1210,6 +1181,35 @@
       "pinyin": {
         "full": "fei li pu sai er zi ni ke",
         "initials": "flpseznk"
+      }
+    },
+    "robert-a-dahl": {
+      "file": "罗伯特·达尔个人介绍.md",
+      "group": "behavioral",
+      "representative": [
+        {
+          "title": "民主理论的前言",
+          "year": 1956
+        },
+        {
+          "title": "谁统治？美国城市中的民主与权力",
+          "year": 1961
+        },
+        {
+          "title": "多头政治：参与和反对",
+          "year": 1971
+        }
+      ],
+      "aliases": [
+        "罗伯特·A. 达尔",
+        "Robert A. Dahl",
+        "Robert Dahl",
+        "Dahl",
+        "A. 达尔"
+      ],
+      "pinyin": {
+        "full": "luo bo te da er",
+        "initials": "lbtde"
       }
     },
     "talcott-parsons": {
@@ -2568,7 +2568,9 @@
       ],
       "aliases": [
         "约翰·黑尔斯",
-        "John Hales"
+        "John Hales",
+        "Hales",
+        "黑尔斯"
       ],
       "pinyin": {
         "full": "yue han hei er si",
@@ -2586,6 +2588,10 @@
         {
           "title": "治理的未来：四种新兴模式",
           "year": 1996
+        },
+        {
+          "title": "公共政策工具",
+          "year": 1998
         },
         {
           "title": "政治科学中的制度理论：新制度主义",
