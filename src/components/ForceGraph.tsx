@@ -35,7 +35,7 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
   const [width, setWidth] = useState(900);
   const [hovered, setHovered] = useState<string | null>(null);
   const dense = people.length > 40;
-  const height = width < 560 ? 520 : people.length > 40 ? 820 : people.length > 24 ? 700 : 600;
+  const height = width < 560 ? 520 : people.length > 40 ? 800 : people.length > 24 ? 700 : 600;
   const radiusOf = (person: Person): number =>
     dense ? Math.max(7, 7 + person.relationCount * 0.75) : nodeRadius(person);
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
@@ -69,7 +69,7 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
     if (!node) return;
     const observer = new ResizeObserver((entries) => {
       const w = entries[0]?.contentRect.width ?? 0;
-      if (w > 0) setWidth(Math.max(300, Math.floor(w)));
+      if (w > 0) setWidth(Math.max(520, Math.floor(w)));
     });
     observer.observe(node);
     return () => observer.disconnect();
