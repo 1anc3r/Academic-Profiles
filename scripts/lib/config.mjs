@@ -26,6 +26,7 @@ const GROUP_IDS = {
   公共价值管理: "public-value",
   公共治理理论: "governance",
   中央与地方关系理论: "central-local",
+  比较公共行政: "comparative-pa",
   未分派: "ungrouped",
 };
 
@@ -44,6 +45,7 @@ const GROUP_COLORS = {
   "public-value": "#7a5a6b",
   governance: "#4f6b52",
   "central-local": "#6b5b4a",
+  "comparative-pa": "#5d6e80",
   ungrouped: "#7a7468",
 };
 

@@ -168,6 +168,11 @@
       "id": "central-local",
       "name": "中央与地方关系理论",
       "color": "#6b5b4a"
+    },
+    {
+      "id": "comparative-pa",
+      "name": "比较公共行政",
+      "color": "#5d6e80"
     }
   ],
   "people": {
@@ -304,7 +309,7 @@
         }
       ],
       "aliases": [
-        "格奥尔格·威廉·弗里德里希·黑格尔",
+        "格奥尔格·W·F·黑格尔",
         "G. W. F. Hegel",
         "Hegel",
         "黑格尔"
@@ -449,6 +454,82 @@
       "pinyin": {
         "full": "luo bo te da er",
         "initials": "lbtde"
+      }
+    },
+    "vilfredo-pareto": {
+      "file": "帕累托个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "政治经济学教程",
+          "year": 1896
+        },
+        {
+          "title": "政治经济学手册",
+          "year": 1906
+        },
+        {
+          "title": "社会学通论",
+          "year": 1916
+        }
+      ],
+      "aliases": [
+        "维尔弗雷多·帕累托",
+        "Vilfredo Pareto",
+        "Pareto",
+        "帕累托"
+      ],
+      "pinyin": {
+        "full": "wei er fu lei duo pa lei tuo",
+        "initials": "wefldplt"
+      }
+    },
+    "robert-michels": {
+      "file": "米歇尔斯个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "政党：现代民主中政治党派的社会学",
+          "year": 1911
+        }
+      ],
+      "aliases": [
+        "罗伯特·米歇尔斯",
+        "Robert Michels",
+        "Michels",
+        "米歇尔斯"
+      ],
+      "pinyin": {
+        "full": "luo bo te mi xie er si",
+        "initials": "lbtmxes"
+      }
+    },
+    "jurgen-habermas": {
+      "file": "哈贝马斯个人介绍.md",
+      "group": "political-philosophy",
+      "representative": [
+        {
+          "title": "公共领域的结构转型",
+          "year": 1962
+        },
+        {
+          "title": "交往行为理论",
+          "year": 1981
+        },
+        {
+          "title": "事实与规范之间",
+          "year": 1992
+        }
+      ],
+      "aliases": [
+        "于尔根·哈贝马斯",
+        "Jürgen Habermas",
+        "Habermas",
+        "哈贝马斯"
+      ],
+      "pinyin": {
+        "full": "yu er gen ha bei ma si",
+        "initials": "yeghbms"
       }
     },
     "adam-smith": {
@@ -692,21 +773,99 @@
         "initials": "dwlsblm"
       }
     },
-    "夏书章": {
-      "file": "夏书章个人介绍.md",
+    "leonard-d-white": {
+      "file": "怀特个人介绍.md",
       "group": "traditional",
       "representative": [
         {
-          "title": "行政管理学",
-          "year": 1985
+          "title": "公共行政学研究导论",
+          "year": 1926
         }
       ],
       "aliases": [
-        "夏书章"
+        "伦纳德·D·怀特",
+        "Leonard D. White",
+        "Leonard White",
+        "White",
+        "怀特"
       ],
       "pinyin": {
-        "full": "xia shu zhang",
-        "initials": "xsz"
+        "full": "lun na de huai te",
+        "initials": "lndht"
+      }
+    },
+    "paul-h-appleby": {
+      "file": "阿普尔比个人介绍.md",
+      "group": "traditional",
+      "representative": [
+        {
+          "title": "大民主",
+          "year": 1945
+        },
+        {
+          "title": "政策与行政",
+          "year": 1949
+        }
+      ],
+      "aliases": [
+        "保罗·H·阿普尔比",
+        "Paul H. Appleby",
+        "Paul Appleby",
+        "Appleby",
+        "阿普尔比"
+      ],
+      "pinyin": {
+        "full": "bao luo a pu er bi",
+        "initials": "blapeb"
+      }
+    },
+    "frederick-c-mosher": {
+      "file": "莫舍个人介绍.md",
+      "group": "traditional",
+      "representative": [
+        {
+          "title": "项目预算：理论与实践",
+          "year": 1954
+        },
+        {
+          "title": "民主与公共服务",
+          "year": 1968
+        }
+      ],
+      "aliases": [
+        "弗雷德里克·C·莫舍",
+        "Frederick C. Mosher",
+        "Frederick Mosher",
+        "Mosher",
+        "莫舍"
+      ],
+      "pinyin": {
+        "full": "fu lei de li ke mo she",
+        "initials": "fldlkms"
+      }
+    },
+    "lorenz-von-stein": {
+      "file": "洛伦茨·冯·施泰因个人介绍.md",
+      "group": "traditional",
+      "representative": [
+        {
+          "title": "今日法国的社会主义与共产主义",
+          "year": 1842
+        },
+        {
+          "title": "行政学",
+          "year": 1865
+        }
+      ],
+      "aliases": [
+        "洛伦茨·冯·施泰因",
+        "Lorenz von Stein",
+        "Stein",
+        "施泰因"
+      ],
+      "pinyin": {
+        "full": "luo lun ci feng shi tai yin",
+        "initials": "llcfsty"
       }
     },
     "frederick-winslow-taylor": {
@@ -801,6 +960,34 @@
         "initials": "mlpkflt"
       }
     },
+    "lyndall-urwick": {
+      "file": "厄威克个人介绍.md",
+      "group": "managerialism",
+      "representative": [
+        {
+          "title": "行政科学论文集",
+          "year": 1937
+        },
+        {
+          "title": "管理的要素",
+          "year": 1943
+        },
+        {
+          "title": "科学管理论文集",
+          "year": 1956
+        }
+      ],
+      "aliases": [
+        "林德尔·厄威克",
+        "Lyndall Urwick",
+        "Urwick",
+        "厄威克"
+      ],
+      "pinyin": {
+        "full": "lin de er e wei ke",
+        "initials": "ldeewk"
+      }
+    },
     "herbert-simon": {
       "file": "赫伯特·A·西蒙个人介绍.md",
       "group": "behavioral-pa",
@@ -871,6 +1058,158 @@
       "pinyin": {
         "full": "luo bo te mo dun",
         "initials": "lbtmd"
+      }
+    },
+    "elton-mayo": {
+      "file": "梅奥个人介绍.md",
+      "group": "behavioral-pa",
+      "representative": [
+        {
+          "title": "工业文明的人类问题",
+          "year": 1933
+        },
+        {
+          "title": "工业文明的社会问题",
+          "year": 1945
+        }
+      ],
+      "aliases": [
+        "埃尔顿·梅奥",
+        "Elton Mayo",
+        "Mayo",
+        "梅奥"
+      ],
+      "pinyin": {
+        "full": "ai er dun mei ao",
+        "initials": "aedma"
+      }
+    },
+    "abraham-maslow": {
+      "file": "马斯洛个人介绍.md",
+      "group": "behavioral-pa",
+      "representative": [
+        {
+          "title": "人类动机理论",
+          "year": 1943
+        },
+        {
+          "title": "动机与人格",
+          "year": 1954
+        },
+        {
+          "title": "走向存在心理学",
+          "year": 1962
+        },
+        {
+          "title": "优心态管理",
+          "year": 1965
+        },
+        {
+          "title": "科学心理学",
+          "year": 1966
+        }
+      ],
+      "aliases": [
+        "亚伯拉罕·马斯洛",
+        "Abraham Maslow",
+        "Maslow",
+        "马斯洛"
+      ],
+      "pinyin": {
+        "full": "ya bo la han ma si luo",
+        "initials": "yblhmsl"
+      }
+    },
+    "douglas-mcgregor": {
+      "file": "麦格雷戈个人介绍.md",
+      "group": "behavioral-pa",
+      "representative": [
+        {
+          "title": "企业的人性面",
+          "year": 1960
+        },
+        {
+          "title": "职业经理人",
+          "year": 1967
+        }
+      ],
+      "aliases": [
+        "道格拉斯·麦格雷戈",
+        "Douglas McGregor",
+        "McGregor",
+        "麦格雷戈"
+      ],
+      "pinyin": {
+        "full": "dao ge la si mai ge lei ge",
+        "initials": "dglsmglg"
+      }
+    },
+    "chris-argyris": {
+      "file": "阿吉里斯个人介绍.md",
+      "group": "behavioral-pa",
+      "representative": [
+        {
+          "title": "个性与组织",
+          "year": 1957
+        },
+        {
+          "title": "个人与组织的整合",
+          "year": 1964
+        },
+        {
+          "title": "实践中的理论",
+          "year": 1974
+        },
+        {
+          "title": "组织学习",
+          "year": 1978
+        },
+        {
+          "title": "行动科学",
+          "year": 1985
+        },
+        {
+          "title": "克服组织防卫",
+          "year": 1990
+        }
+      ],
+      "aliases": [
+        "克里斯·阿吉里斯",
+        "Chris Argyris",
+        "Argyris",
+        "阿吉里斯"
+      ],
+      "pinyin": {
+        "full": "ke li si a ji li si",
+        "initials": "klsajls"
+      }
+    },
+    "philip-selznick": {
+      "file": "菲利普·塞尔兹尼克个人介绍.md",
+      "group": "behavioral-pa",
+      "representative": [
+        {
+          "title": "田纳西河谷管理局与草根",
+          "year": 1949
+        },
+        {
+          "title": "行政中的领导",
+          "year": 1957
+        },
+        {
+          "title": "法律、社会与工业正义",
+          "year": 1969
+        }
+      ],
+      "aliases": [
+        "菲利普·塞尔兹尼克",
+        "Philip Selznick",
+        "Selznick",
+        "塞尔兹尼克"
+      ],
+      "pinyin": {
+        "full": "fei li pu sai er zi ni ke",
+        "initials": "flpseznk"
       }
     },
     "talcott-parsons": {
@@ -1391,7 +1730,9 @@
         "约翰·弗瑞斯特",
         "John Forester",
         "Forester",
-        "弗瑞斯特"
+        "弗瑞斯特",
+        "约翰·F·弗瑞斯特",
+        "John F. Forester"
       ],
       "pinyin": {
         "full": "yue han fu rui si te",
@@ -1738,25 +2079,33 @@
         "initials": "yfnlk"
       }
     },
-    "陈振明": {
-      "file": "陈振明个人介绍.md",
+    "theodore-j-lowi": {
+      "file": "洛维个人介绍.md",
       "group": "policy",
       "representative": [
         {
-          "title": "政策科学",
-          "year": 1998
+          "title": "美国商业、公共政策、案例研究与政治理论",
+          "year": 1964
         },
         {
-          "title": "公共管理学",
-          "year": 2005
+          "title": "自由主义的终结",
+          "year": 1969
+        },
+        {
+          "title": "政策、政治与抉择的四个系统",
+          "year": 1972
         }
       ],
       "aliases": [
-        "陈振明"
+        "西奥多·J·洛维",
+        "Theodore J. Lowi",
+        "Theodore Lowi",
+        "Lowi",
+        "洛维"
       ],
       "pinyin": {
-        "full": "chen zhen ming",
-        "initials": "czm"
+        "full": "xi ao duo luo wei",
+        "initials": "xadlw"
       }
     },
     "william-a-niskanen": {
@@ -1902,12 +2251,62 @@
         "约翰·奥尔森",
         "Johan P. Olsen",
         "Johan Olsen",
-        "Olsen",
-        "奥尔森"
+        "Olsen"
       ],
       "pinyin": {
         "full": "yue han ao er sen",
         "initials": "yhaes"
+      }
+    },
+    "anthony-downs": {
+      "file": "唐斯个人介绍.md",
+      "group": "public-choice",
+      "representative": [
+        {
+          "title": "民主的经济理论",
+          "year": 1957
+        },
+        {
+          "title": "官僚制内幕",
+          "year": 1967
+        }
+      ],
+      "aliases": [
+        "安东尼·唐斯",
+        "Anthony Downs",
+        "Downs",
+        "唐斯"
+      ],
+      "pinyin": {
+        "full": "an dong ni tang si",
+        "initials": "adnts"
+      }
+    },
+    "mancur-olson": {
+      "file": "曼瑟·奥尔森个人介绍.md",
+      "group": "public-choice",
+      "representative": [
+        {
+          "title": "集体行动的逻辑",
+          "year": 1965
+        },
+        {
+          "title": "国家的兴衰",
+          "year": 1982
+        },
+        {
+          "title": "权力与繁荣",
+          "year": 2000
+        }
+      ],
+      "aliases": [
+        "曼瑟·奥尔森",
+        "Mancur Olson",
+        "Olson"
+      ],
+      "pinyin": {
+        "full": "man se ao er sen",
+        "initials": "msaes"
       }
     },
     "christopher-hood": {
@@ -2077,35 +2476,6 @@
         "initials": "ldlkaswllz"
       }
     },
-    "b-guy-peters": {
-      "file": "B. 盖伊·彼得斯个人介绍.md",
-      "group": "governance",
-      "representative": [
-        {
-          "title": "官僚制政治",
-          "year": 1978
-        },
-        {
-          "title": "治理的未来：四种新兴模式",
-          "year": 1996
-        },
-        {
-          "title": "政治科学中的制度理论：新制度主义",
-          "year": 1999
-        }
-      ],
-      "aliases": [
-        "B. 盖伊·彼得斯",
-        "B. Guy Peters",
-        "Guy Peters",
-        "Peters",
-        "彼得斯"
-      ],
-      "pinyin": {
-        "full": "gai yi bi de si",
-        "initials": "gybds"
-      }
-    },
     "deil-s-wright": {
       "file": "戴尔·赖特个人介绍.md",
       "group": "central-local",
@@ -2198,13 +2568,69 @@
       ],
       "aliases": [
         "约翰·黑尔斯",
-        "John Hales",
-        "Hales",
-        "黑尔斯"
+        "John Hales"
       ],
       "pinyin": {
         "full": "yue han hei er si",
         "initials": "yhhes"
+      }
+    },
+    "b-guy-peters": {
+      "file": "B. 盖伊·彼得斯个人介绍.md",
+      "group": "comparative-pa",
+      "representative": [
+        {
+          "title": "官僚制政治",
+          "year": 1978
+        },
+        {
+          "title": "治理的未来：四种新兴模式",
+          "year": 1996
+        },
+        {
+          "title": "政治科学中的制度理论：新制度主义",
+          "year": 1999
+        }
+      ],
+      "aliases": [
+        "B. 盖伊·彼得斯",
+        "B. Guy Peters",
+        "Guy Peters",
+        "Peters",
+        "彼得斯"
+      ],
+      "pinyin": {
+        "full": "gai yi bi de si",
+        "initials": "gybds"
+      }
+    },
+    "fred-w-riggs": {
+      "file": "里格斯个人介绍.md",
+      "group": "comparative-pa",
+      "representative": [
+        {
+          "title": "行政生态学",
+          "year": 1961
+        },
+        {
+          "title": "发展中国家行政：棱柱社会理论",
+          "year": 1964
+        },
+        {
+          "title": "泰国：官僚政体的现代化",
+          "year": 1966
+        }
+      ],
+      "aliases": [
+        "弗雷德·W·里格斯",
+        "Fred W. Riggs",
+        "Fred Riggs",
+        "Riggs",
+        "里格斯"
+      ],
+      "pinyin": {
+        "full": "fu lei de li ge si",
+        "initials": "fldlgs"
       }
     }
   },

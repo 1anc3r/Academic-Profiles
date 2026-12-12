@@ -459,11 +459,46 @@ export function parseProfile(md, slug, cfgPerson, cfg) {
     .map((p) => ({ slug: p.slug, names: aliasesOf(p).sort((a, b) => b.length - a.length) }));
 
   function peopleIn(text) {
-    const found = [];
+    // 长名优先、重叠掩蔽：避免短别名命中长人名中的子串而误判他人
+    // （如「德怀特·沃尔多」被「怀特」命中，凭空多出一条假关系边）
+    const hits = [];
     for (const c of candidates) {
-      if (c.names.some((n) => n && text.includes(n))) found.push(c.slug);
+      for (const n of c.names) {
+        if (!n) continue;
+        const ascii = /^[\x20-\x7e]+$/.test(n);
+        const wordOk = (i) => {
+          if (!ascii) return true;
+          const before = i === 0 ? "" : text[i - 1];
+          const after = i + n.length >= text.length ? "" : text[i + n.length];
+          const w = (ch) => ch && /[A-Za-z0-9]/.test(ch);
+          return !w(before) && !w(after);
+        };
+        let idx = text.indexOf(n);
+        while (idx >= 0) {
+          if (wordOk(idx)) hits.push({ slug: c.slug, start: idx, end: idx + n.length });
+          idx = text.indexOf(n, idx + 1);
+        }
+      }
     }
-    return [...new Set(found)];
+    // 音译专名的构词噪声：命中区间若落在下列词内部，则不是对本人物的指称
+    // （怀特海 Whitehead、麦克史怀特 McSwite、德怀特 Dwight 之类）
+    const NOISE = ["怀特海", "麦克史怀特", "史怀特", "德怀特", "奥利安·怀特"];
+    const noisy = (h) => NOISE.some((w) => {
+      let i = text.indexOf(w);
+      while (i >= 0) {
+        if (h.start >= i && h.end <= i + w.length) return true;
+        i = text.indexOf(w, i + 1);
+      }
+      return false;
+    });
+    const kept = hits.filter((h) => !noisy(h));
+    kept.sort((a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start);
+    const taken = [];
+    for (const h of kept) {
+      if (taken.some((t) => h.start < t.end && t.start < h.end)) continue;
+      taken.push(h);
+    }
+    return [...new Set(taken.map((h) => h.slug))];
   }
 
   const relations = { origins: [], influences: [], collaborations: [], competitions: [] };
