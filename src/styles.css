@@ -2171,6 +2171,7 @@ code {
   font-size: 13px;
   line-height: 1.85;
   color: var(--ink-soft);
+  min-width: 196px;
 }
 
 .compare-table thead th {
