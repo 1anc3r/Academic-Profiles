@@ -111,20 +111,29 @@ export function relationSummaryText(person: Person): string {
   const parts: string[] = [];
   for (const key of relationKeys) {
     const names = relationNames(person, key).map((p) => p.name);
-    if (names.length) parts.push(`${relationMeta[key].short}：${names.join("、")}`);
+    const external = externalRelationsOf(person, key).map((r) => r.name);
+    if (!names.length && !external.length) continue;
+    const library = names.join("、");
+    const extra = external.length ? `${library ? "；" : ""}（库外：${external.join("、")}）` : "";
+    parts.push(`${relationMeta[key].short}：${library}${extra}`);
   }
-  return parts.length ? parts.join("；") : "档案未以列表形式列出库内关系。";
+  return parts.length ? parts.join("；") : "档案未以列表形式列出关系。";
 }
 
 /**
- * 关系概览：人物名链到各自档案，每组关系各占一行。
+ * 关系概览：库内人物名链到各自档案；库外人物标「库外」并跳转必应检索。
+ * 每组关系各占一行。
  */
 export function relationSummary(person: Person): JSX.Element {
   const groups = relationKeys
-    .map((key) => ({ key, people: relationNames(person, key) }))
-    .filter((group) => group.people.length > 0);
+    .map((key) => ({
+      key,
+      people: relationNames(person, key),
+      external: externalRelationsOf(person, key),
+    }))
+    .filter((group) => group.people.length > 0 || group.external.length > 0);
   if (!groups.length) {
-    return <span>档案未以列表形式列出库内关系。</span>;
+    return <span>档案未以列表形式列出关系。</span>;
   }
 
   return (
@@ -137,6 +146,22 @@ export function relationSummary(person: Person): JSX.Element {
             <Fragment key={other.slug}>
               {i > 0 ? "、" : null}
               <a href={`#/p/${other.slug}`}>{other.name}</a>
+            </Fragment>
+          ))}
+          {group.people.length > 0 && group.external.length > 0 ? "；" : null}
+          {group.external.map((other, i) => (
+            <Fragment key={`external-${other.name}-${other.en}`}>
+              {i > 0 ? "、" : null}
+              <a
+                className="cmp-ext"
+                href={other.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`在必应搜索「${other.query}」`}
+              >
+                {other.name}
+                <span className="rel-badge">库外</span>
+              </a>
             </Fragment>
           ))}
         </Fragment>

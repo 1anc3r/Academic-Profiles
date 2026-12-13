@@ -1,6 +1,15 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, JSX } from "react";
-import { formatYear, groupOf, personBySlug, relationSummary, relationSummaryText, representativeLabel, site } from "../data";
+import {
+  externalRelationCount,
+  formatYear,
+  groupOf,
+  personBySlug,
+  relationSummary,
+  relationSummaryText,
+  representativeLabel,
+  site,
+} from "../data";
 import { PeopleSearch } from "../components/PeopleSearch";
 import { navigate } from "../lib/router";
 import { personMatches } from "../lib/search";
@@ -168,42 +177,50 @@ export function ComparePage({ ids }: { ids: string[] }): JSX.Element {
       </section>
 
       {people.length >= 2 ? (
-        <div className="compare-table-wrap" role="region" aria-label="人物对照表" tabIndex={0}>
-          <table className="compare-table">
-            <thead>
-              <tr>
-                <th className="th-row" scope="col">
-                  对照项
-                </th>
-                {people.map((p) => (
-                  <th key={p.slug} scope="col">
-                    <a className="ch-name" href={`#/p/${p.slug}`}>
-                      {p.name}
-                    </a>
-                    <span className="ch-meta">{p.yearsDisplay}</span>
-                    <span className="ch-meta">{groupOf(p)?.name}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {ROWS.map((row, ri) => (
-                <tr key={row.key} className={diffs[ri] ? "is-diff" : undefined}>
-                  <th scope="row" className="th-row">
-                    {row.label}
+        <>
+          <div className="compare-table-wrap" role="region" aria-label="人物对照表" tabIndex={0}>
+            <table className="compare-table">
+              <thead>
+                <tr>
+                  <th className="th-row" scope="col">
+                    对照项
                   </th>
                   {people.map((p) => (
-                    <td key={p.slug}>{cellValue(p, row.key)}</td>
+                    <th key={p.slug} scope="col">
+                      <a className="ch-name" href={`#/p/${p.slug}`}>
+                        {p.name}
+                      </a>
+                      <span className="ch-meta">{p.yearsDisplay}</span>
+                      <span className="ch-meta">{groupOf(p)?.name}</span>
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {ROWS.map((row, ri) => (
+                  <tr key={row.key} className={diffs[ri] ? "is-diff" : undefined}>
+                    <th scope="row" className="th-row">
+                      {row.label}
+                    </th>
+                    {people.map((p) => (
+                      <td key={p.slug}>{cellValue(p, row.key)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {people.some((p) => externalRelationCount(p) > 0) && (
+            <p className="compare-note">
+              学术脉络中标「库外」的人物不在本库，点击跳转必应搜索，不计入库内关系。
+            </p>
+          )}
+        </>
       ) : (
         <div className="compare-hint">
           <p className="compare-hint-title">再选 {2 - people.length} 位，即可开始对照</p>
-          <p>候选为完整的 {site.people.length} 位库内人物。对照表覆盖定位、历史坐标、核心问题、核心贡献、学术思想、代表著作、学术脉络。</p>
+          <p>候选为完整的 {site.people.length} 位库内人物。</p>
+          <p>对照表覆盖定位、历史坐标、核心问题、核心贡献、学术思想、代表著作、学术脉络（含库外人物）。</p>
         </div>
       )}
     </div>
