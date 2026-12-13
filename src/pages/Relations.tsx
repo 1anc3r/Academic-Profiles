@@ -114,7 +114,6 @@ export function RelationsPage(): JSX.Element {
       </header>
 
       <PeopleSearch value={query} onChange={setQuery} shown={searched.length} total={site.people.length} />
-      <p className="search-hint">搜索到唯一人物时会直接选中他，关系网切换为以他为中心的网络。</p>
 
       <FilterBar
         people={people}

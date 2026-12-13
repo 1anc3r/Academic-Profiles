@@ -220,7 +220,7 @@ export function ComparePage({ ids }: { ids: string[] }): JSX.Element {
         <div className="compare-hint">
           <p className="compare-hint-title">再选 {2 - people.length} 位，即可开始对照</p>
           <p>候选为完整的 {site.people.length} 位库内人物。</p>
-          <p>对照表覆盖定位、历史坐标、核心问题、核心贡献、学术思想、代表著作、学术脉络（含库外人物）。</p>
+          <p>对照表覆盖定位、历史坐标、核心问题、核心贡献、学术思想、代表著作、学术脉络。</p>
         </div>
       )}
     </div>
