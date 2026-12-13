@@ -16,6 +16,196 @@ const H2_ORDER = [
 
 const CUE = /(学生|老师|同事|合作|影响|启发|继承|受[^。；]{0,12}影响|出自|师承|指导|纲领)/;
 
+/* 学术脉络里以整段加粗出现、但其实是概念/学派/事件的词，避免误当成库外人名 */
+const REL_NAME_BAD =
+  /(学派|主义|理论|运动|革命|传统|经验|会议|宣言|行政|管理|政策|研究|时代|国家|政府|社会|经济|政治|思想|观念|制度|模式|模型|方法|路径|范式|概念|问题|领域|学科|历史|著作|作品|体系|结构|过程|分析|批判|反思|转向|浪潮|计划|改革|实践|活动|事件|战争|危机)/;
+
+const CJK_RE = /[\u3400-\u9fff]/;
+
+/** 人名切成「首名 / 中间名… / 姓」：中文按间隔号，西文按空格。 */
+function nameTokens(value) {
+  let s = String(value ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[（(][^）)]*[）)]/g, " ");
+  if (CJK_RE.test(s)) {
+    return s
+      .split("·")
+      .map((t) => t.replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+  }
+  return s
+    .split(/\s+/)
+    .map((t) => t.replace(/^[.,'’]+|[.,'’]+$/g, ""))
+    .filter(Boolean);
+}
+
+/**
+ * 同一人物的不同写法：首名与姓必须一致，中间名允许缩写或省略。
+ * 这样「弗雷德里克·W·泰勒」能对上「弗雷德里克·温斯洛·泰勒」，
+ * 而「查尔斯·泰勒」「哈丽雅特·泰勒」不会误认成泰勒本人。
+ */
+function samePersonName(a, b) {
+  const A = nameTokens(a);
+  const B = nameTokens(b);
+  if (!A.length || !B.length) return false;
+  if (A.join("") === B.join("")) return true;
+  if (A[0] !== B[0] || A[A.length - 1] !== B[B.length - 1]) return false;
+  const am = A.slice(1, -1);
+  const bm = B.slice(1, -1);
+  if (!am.length && !bm.length) return true;
+  const isInitial = (t) => /^[a-z]\.?$/.test(t);
+
+  if (CJK_RE.test(a) || CJK_RE.test(b)) {
+    if (!am.length || !bm.length) return true;
+    if (am.length === 1 && isInitial(am[0])) return true;
+    if (bm.length === 1 && isInitial(bm[0])) return true;
+    return am.join("|") === bm.join("|");
+  }
+
+  if (!am.length || !bm.length) {
+    return (am.length ? am : bm).every(isInitial);
+  }
+  const n = Math.max(am.length, bm.length);
+  for (let i = 0; i < n; i += 1) {
+    const x = am[i];
+    const y = bm[i];
+    if (x === undefined || y === undefined) {
+      if (!isInitial(x ?? y)) return false;
+      continue;
+    }
+    if (x === y) continue;
+    if (isInitial(x) && y.startsWith(x[0])) continue;
+    if (isInitial(y) && x.startsWith(y[0])) continue;
+    return false;
+  }
+  return true;
+}
+
+/**
+ * 把「A（EN）、B（EN）与C（EN）」拆成带括注的分段。
+ * 只在括号外、且不在姓名内部的连接词处切分，英文名里的连字符与缩写点不受影响。
+ */
+function splitRelationChunks(text) {
+  const src = text
+    .replace(/（（/g, "（")
+    .replace(/））/g, "）")
+    .replace(/\(/g, "（")
+    .replace(/\)/g, "）")
+    .replace(/\s+/g, " ")
+    .trim();
+  const chunks = [];
+  let buf = "";
+  let depth = 0;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === "（") {
+      depth++;
+      buf += ch;
+      continue;
+    }
+    if (ch === "）") {
+      depth = Math.max(0, depth - 1);
+      buf += ch;
+      continue;
+    }
+    if (depth === 0) {
+      const rest = src.slice(i);
+      const before = buf.replace(/[\s、，,；;：:]/g, "");
+      const sep =
+        /^[、，,；;／/]/.test(ch) ||
+        ch === "与" ||
+        /^以及/.test(rest) ||
+        ((ch === "和" || ch === "及") && before.length >= 2);
+      if (sep) {
+        if (buf.trim()) chunks.push(buf.trim());
+        buf = "";
+        if (/^以及/.test(rest)) i += 1;
+        continue;
+      }
+    }
+    buf += ch;
+  }
+  if (buf.trim()) chunks.push(buf.trim());
+  return chunks;
+}
+
+/** 从括注里取英文名；跳过年份，并拆开「A、B」「A & B」这类并列。 */
+function englishFromParen(content) {
+  const s = content
+    .replace(/^(即|原名|又名|全名|英文名)\s*[:：]?\s*/, "")
+    .replace(/[，,]\s*(即|原名|又名|全名|英文名).*$/, "")
+    .replace(/[，,]\s*(约\s*)?(前)?\d{1,4}.*$/, "")
+    .trim();
+  if (!/[A-Za-z]/.test(s)) return [];
+  return s
+    .split(/[、;；]/)
+    .flatMap((part) => part.split(/\s*&\s*/))
+    .map((part) =>
+      part
+        .replace(/[，,]\s*(约\s*)?(前)?\d{1,4}.*$/, "")
+        .replace(/^即\s*/, "")
+        .replace(/的合名$/, "")
+        .replace(/^[\s、，,；;：:]+|[\s、，,；;：:]+$/g, "")
+        .trim(),
+    )
+    .filter((part) => /[A-Za-z]/.test(part));
+}
+
+/** 解析一条关系列表项的加粗引导语，返回 [{zh, en}]。 */
+function parseRelationLead(lead) {
+  const text = lead.trim().replace(/[：:]\s*$/, "");
+  if (!text) return [];
+  const parsed = splitRelationChunks(text).map((chunk) => {
+    const parens = [];
+    const zh = chunk
+      .replace(/（([^）]*)）/g, (_, inner) => {
+        parens.push(inner);
+        return "";
+      })
+      .replace(/[（(].*$/, "")
+      .replace(/^[\s、，,；;：:]+|[\s、，,；;：:]+$/g, "")
+      .replace(/等$/, "")
+      .trim();
+    return { zh, ens: parens.flatMap(englishFromParen) };
+  });
+
+  /* 「史密斯与赫舒修斯（John K. Smith、Louis Heshusius）」：把一并括注按顺序补给前面缺英文名的分段 */
+  for (let i = 0; i < parsed.length; i++) {
+    const cur = parsed[i];
+    if (cur.ens.length <= 1) continue;
+    const pending = [];
+    for (let j = 0; j < i; j++) if (!parsed[j].ens.length) pending.push(j);
+    for (const j of pending) {
+      if (cur.ens.length <= 1) break;
+      parsed[j].ens.push(cur.ens.shift());
+    }
+  }
+
+  const out = [];
+  for (const item of parsed) {
+    /* 「奥斯特罗姆夫妇（Vincent Ostrom、Elinor Ostrom）」不是一个人，拆成两条 */
+    if (item.zh.endsWith("夫妇") && item.ens.length >= 2) {
+      for (const en of item.ens) out.push({ zh: "", en });
+      continue;
+    }
+    if (item.zh || item.ens.length) out.push({ zh: item.zh, en: item.ens.join(" / ") });
+  }
+  return out;
+}
+
+/** 排除学派、概念条目；保留有英文名、带间隔号或短中文名的个人。 */
+function looksLikePerson(entry) {
+  const { zh, en } = entry;
+  if (!zh) return Boolean(en);
+  if (REL_NAME_BAD.test(zh)) return false;
+  if (zh.length < 2 || zh.length > 16) return false;
+  if (/[的等]$/.test(zh)) return false;
+  if (!en && !zh.includes("·") && zh.length > 8) return false;
+  return true;
+}
+
 export function loadConfig(root) {
   return JSON.parse(readFileSync(join(root, "src", "site.config.json"), "utf8"));
 }
@@ -458,6 +648,32 @@ export function parseProfile(md, slug, cfgPerson, cfg) {
     .filter((p) => p.slug !== slug)
     .map((p) => ({ slug: p.slug, names: aliasesOf(p).sort((a, b) => b.length - a.length) }));
 
+  /* 加粗引导语里的人物按「整名」匹配：首名与姓相同、中间名可缩写。
+     圣西门（Saint-Simon）不应因为含 Simon 而被认成赫伯特·西蒙；
+     「弗雷德里克·W·泰勒」则应认成弗雷德里克·温斯洛·泰勒。 */
+  const libraryPeople = allPeople
+    .filter((p) => p.slug !== slug)
+    .map((p) => ({ slug: p.slug, names: aliasesOf(p) }));
+  const ownNames = [cfgPerson.name, ...(cfgPerson.aliases ?? [])].filter(Boolean);
+  const matchSlug = (entry) => {
+    const variants = [entry.zh, entry.en]
+      .filter(Boolean)
+      .flatMap((v) => String(v).split(/\s*\/\s*/))
+      .filter(Boolean);
+    for (const p of libraryPeople) {
+      for (const v of variants) {
+        for (const n of p.names) {
+          if (samePersonName(v, n)) return p.slug;
+        }
+      }
+    }
+    return null;
+  };
+  const isSelf = (entry) =>
+    [entry.zh, entry.en]
+      .filter(Boolean)
+      .some((v) => ownNames.some((n) => samePersonName(v, n)));
+
   function peopleIn(text) {
     // 长名优先、重叠掩蔽：避免短别名命中长人名中的子串而误判他人
     // （如「德怀特·沃尔多」被「怀特」命中，凭空多出一条假关系边）
@@ -470,7 +686,7 @@ export function parseProfile(md, slug, cfgPerson, cfg) {
           if (!ascii) return true;
           const before = i === 0 ? "" : text[i - 1];
           const after = i + n.length >= text.length ? "" : text[i + n.length];
-          const w = (ch) => ch && /[A-Za-z0-9]/.test(ch);
+          const w = (ch) => ch && /[A-Za-z0-9'’_-]/.test(ch);
           return !w(before) && !w(after);
         };
         let idx = text.indexOf(n);
@@ -502,6 +718,7 @@ export function parseProfile(md, slug, cfgPerson, cfg) {
   }
 
   const relations = { origins: [], influences: [], collaborations: [], competitions: [] };
+  const externalRelations = { origins: [], influences: [], collaborations: [], competitions: [] };
   const seen = new Set();
   const pushRel = (kindKey, type, other, note, dir) => {
     let source;
@@ -517,10 +734,30 @@ export function parseProfile(md, slug, cfgPerson, cfg) {
       source = pair[0];
       target = pair[1];
     }
-    const key = dir === "both" ? `${type}|${source}|${target}` : `${type}|${source}|${target}`;
+    const key = `${type}|${source}|${target}`;
     if (seen.has(key)) return;
     seen.add(key);
     relations[kindKey].push({ slug: other, type, note, dir, source, target });
+  };
+  /* 库外人名只列出、不建边：关系数、关系网与对照表都仍按库内关系计算。 */
+  const pushExternal = (kindKey, type, entry, note) => {
+    const name = entry.zh || entry.en;
+    if (!name) return;
+    const duplicate = externalRelations[kindKey].some(
+      (r) =>
+        samePersonName(r.name, name) ||
+        (r.en && entry.en && samePersonName(r.en, entry.en)),
+    );
+    if (duplicate) return;
+    const query = entry.zh && entry.en && entry.zh.length <= 3 ? `${entry.zh} ${entry.en}` : name;
+    externalRelations[kindKey].push({
+      name,
+      en: entry.en || "",
+      type,
+      note,
+      query,
+      url: `https://cn.bing.com/search?q=${encodeURIComponent(query)}`,
+    });
   };
 
   for (const kind of REL_KINDS) {
@@ -532,11 +769,27 @@ export function parseProfile(md, slug, cfgPerson, cfg) {
         const inl = item.inl;
         const lead = inl.filter((s) => s.bold).map((s) => s.text).join("");
         const desc = plainText(inl);
-        let hits = lead ? peopleIn(lead) : [];
-        if (!hits.length && CUE.test(desc)) hits = peopleIn(desc);
-        for (const other of hits) {
+        const note = desc.slice(0, 140);
+        const entries = (lead ? parseRelationLead(lead) : []).filter(looksLikePerson);
+
+        if (entries.length) {
+          for (const entry of entries) {
+            const other = matchSlug(entry);
+            if (other && other !== slug) {
+              pushRel(kind.key, kind.type, other, note, kind.dir);
+              continue;
+            }
+            if (isSelf(entry)) continue;
+            pushExternal(kind.key, kind.type, entry, note);
+          }
+          continue;
+        }
+
+        /* 没有可识别的人名加粗引导语时，退回原来的正文扫描（只匹配库内人物） */
+        if (!CUE.test(desc)) continue;
+        for (const other of peopleIn(desc)) {
           if (other === slug) continue;
-          pushRel(kind.key, kind.type, other, desc.slice(0, 140), kind.dir);
+          pushRel(kind.key, kind.type, other, note, kind.dir);
         }
       }
     }
@@ -578,6 +831,7 @@ export function parseProfile(md, slug, cfgPerson, cfg) {
     works,
     thoughts,
     relations,
+    externalRelations,
     relationCount: 0,
     chars: ctx.counter.value,
     sourceFile: cfgPerson.file,
@@ -650,6 +904,10 @@ export function buildSite(root) {
   }
 
   const totalChars = people.reduce((n, p) => n + p.chars, 0);
+  const externalTotal = people.reduce(
+    (n, p) => n + Object.values(p.externalRelations).reduce((m, list) => m + list.length, 0),
+    0,
+  );
   const years = people.map((p) => p.birth).filter(Boolean);
   const deaths = people.map((p) => p.death ?? new Date().getFullYear()).filter(Boolean);
 
@@ -664,6 +922,7 @@ export function buildSite(root) {
       groups: new Set(people.map((p) => p.group)).size,
       edges: edges.length,
       pairs: new Set(edges.map((e) => [e.source, e.target].sort().join("|"))).size,
+      externalRelations: externalTotal,
       chars: totalChars,
       spanStart: cfg.periods[0]?.start ?? 1700,
       spanLabel: "至今",

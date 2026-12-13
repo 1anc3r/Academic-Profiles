@@ -30,6 +30,16 @@ export interface Relation {
   target: string;
 }
 
+/** 学术脉络里出现、但不在本库的人物：只列出，不建边。 */
+export interface ExternalRelation {
+  name: string;
+  en: string;
+  type: RelationType;
+  note: string;
+  query: string;
+  url: string;
+}
+
 export interface TimelineEntry {
   year: string;
   age: string;
@@ -85,6 +95,12 @@ export interface Person {
     collaborations: Relation[];
     competitions: Relation[];
   };
+  externalRelations: {
+    origins: ExternalRelation[];
+    influences: ExternalRelation[];
+    collaborations: ExternalRelation[];
+    competitions: ExternalRelation[];
+  };
   relationCount: number;
   chars: number;
   sourceFile: string;
@@ -134,6 +150,7 @@ export interface Site {
     groups: number;
     edges: number;
     pairs: number;
+    externalRelations: number;
     chars: number;
     spanStart: number;
     spanLabel: string;

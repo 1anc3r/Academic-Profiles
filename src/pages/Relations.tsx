@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import { ForceGraph } from "../components/ForceGraph";
 import { FilterBar } from "../components/FilterBar";
 import { PeopleSearch } from "../components/PeopleSearch";
-import { groupOf, personBySlug, periodOf, relationMeta, relationsOf, site } from "../data";
+import { externalRelationCount, externalRelationsOf, groupOf, personBySlug, periodOf, relationMeta, relationsOf, site } from "../data";
 import { href } from "../lib/router";
 import { personMatches } from "../lib/search";
 import type { Edge, RelationType } from "../types";
@@ -194,13 +194,14 @@ export function RelationsPage(): JSX.Element {
 
               {(["origins", "influences", "collaborations", "competitions"] as const).map((key) => {
                 const list = relationsOf(person.slug)[key];
-                if (list.length === 0) return null;
+                const external = externalRelationsOf(person, key);
+                if (list.length === 0 && external.length === 0) return null;
                 const meta = relationMeta[key];
                 return (
                   <details key={key} className="panel-details" open>
                     <summary>
                       <span className="legend-swatch" style={{ background: meta.color }} aria-hidden="true" />
-                      {meta.label}（{list.length}）
+                      {meta.label}（{list.length + external.length}）
                     </summary>
                     <ul className="relation-list">
                       {list.map((rel) => {
@@ -214,11 +215,31 @@ export function RelationsPage(): JSX.Element {
                           </li>
                         );
                       })}
+                      {external.map((rel) => (
+                        <li key={`external-${rel.name}-${rel.en}`} className="rel-external">
+                          <a
+                            className="rel-name"
+                            href={rel.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={`在必应搜索「${rel.query}」`}
+                          >
+                            {rel.name}
+                            <span className="rel-badge">库外</span>
+                          </a>
+                          <p className="rel-note">{rel.note}</p>
+                        </li>
+                      ))}
                     </ul>
                   </details>
                 );
               })}
-              {person.relationCount === 0 && <p className="panel-foot">此人在库内没有可连线的明确关系。</p>}
+              {person.relationCount === 0 && (
+                <p className="panel-foot">
+                  此人在库内没有可连线的明确关系。
+                  {externalRelationCount(person) ? "库外关联见上，不计入关系网。" : ""}
+                </p>
+              )}
             </div>
           ) : (
             <div className="panel-idle">
@@ -240,6 +261,7 @@ export function RelationsPage(): JSX.Element {
               </ul>
               <p className="panel-foot">
                 当前显示 {people.length} 人 · {pairCount} 组关系。同一对人物只画一条边，按渊源、影响、合作、竞争的顺序取其一。
+                标「库外」的人物不在本库，点击跳转必应搜索，不画连线。
                 点左侧任一节点，查看此人的关系分栏。
               </p>
             </div>

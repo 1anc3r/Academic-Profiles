@@ -34,6 +34,6 @@ writeFileSync(outFile, JSON.stringify(site, null, 2) + "\n", "utf8");
 
 const { stats } = site;
 console.log(
-  `✓ 解析 ${stats.persons} 份档案 → src/generated/site.json（${stats.persons} 人 · ${stats.groups} 流派 · ${stats.edges} 条关系 · ${stats.chars.toLocaleString("zh-CN")} 字符 · 跨度 ${stats.spanStart}—${stats.spanLabel}）`,
+  `✓ 解析 ${stats.persons} 份档案 → src/generated/site.json（${stats.persons} 人 · ${stats.groups} 流派 · ${stats.edges} 条关系 · ${stats.externalRelations} 条库外关联 · ${stats.chars.toLocaleString("zh-CN")} 字符 · 跨度 ${stats.spanStart}—${stats.spanLabel}）`,
 );
 console.log(`  配置：${cfg.site.title} / ${cfg.site.discipline}`);

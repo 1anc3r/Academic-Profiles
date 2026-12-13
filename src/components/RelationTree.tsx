@@ -1,6 +1,14 @@
 import { useState } from "react";
 import type { CSSProperties, JSX } from "react";
-import { groupOf, personBySlug, relationMeta, relationKeys, relationsOf } from "../data";
+import {
+  externalRelationCount,
+  externalRelationsOf,
+  groupOf,
+  personBySlug,
+  relationMeta,
+  relationKeys,
+  relationsOf,
+} from "../data";
 import { href } from "../lib/router";
 import type { Person, RelationKey } from "../types";
 
@@ -8,6 +16,7 @@ function Group({ person, kind }: { person: Person; kind: RelationKey }): JSX.Ele
   const [open, setOpen] = useState(false);
   const meta = relationMeta[kind];
   const relations = relationsOf(person.slug)[kind];
+  const external = externalRelationsOf(person, kind);
   const names = relations
     .map((r) => personBySlug.get(r.slug))
     .filter((p): p is Person => Boolean(p));
@@ -22,14 +31,16 @@ function Group({ person, kind }: { person: Person; kind: RelationKey }): JSX.Ele
         style={{ "--rt-color": meta.color } as CSSProperties}
       >
         <span className="rt-title">{meta.short}</span>
-        <span className="rt-count">{relations.length}</span>
+        <span className="rt-count">{relations.length + external.length}</span>
         <span className="rt-chevron" aria-hidden="true">
           {open ? "−" : "+"}
         </span>
       </button>
       {open && (
         <ul className="rt-list">
-          {names.length === 0 && <li className="rt-empty">档案正文未列出库内{meta.short}。</li>}
+          {names.length === 0 && external.length === 0 && (
+            <li className="rt-empty">档案正文未列出可识别的{meta.short}。</li>
+          )}
           {names.map((other) => {
             const rel = relations.find((r) => r.slug === other.slug);
             return (
@@ -38,10 +49,25 @@ function Group({ person, kind }: { person: Person; kind: RelationKey }): JSX.Ele
                   <span className="rt-name"><strong>{other.name}</strong></span>
                   <span className="rt-years">{other.yearsDisplay}</span>
                 </a>
-                {rel?.note && <p className="rt-note">{rel.note}</p>}
               </li>
             );
           })}
+          {external.map((rel) => (
+            <li key={`external-${rel.name}-${rel.en}`} className="rt-external">
+              <a
+                href={rel.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`${rel.en ? `${rel.name}（${rel.en}）` : rel.name}\n在必应搜索「${rel.query}」`}
+              >
+                <span className="rt-name">
+                  <strong>{rel.name}</strong>
+                  <span className="rt-badge">库外</span>
+                </span>
+                <span className="rt-years" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
         </ul>
       )}
     </div>
@@ -52,6 +78,7 @@ export function RelationTree({ person }: { person: Person }): JSX.Element {
   const group = groupOf(person);
   const grouped = relationsOf(person.slug);
   const total = relationKeys.reduce((n, key) => n + grouped[key].length, 0);
+  const external = externalRelationCount(person);
   return (
     <section className="relation-tree" aria-label={`${person.name}的学术脉络树`}>
       <div className="rt-grid">
@@ -65,7 +92,8 @@ export function RelationTree({ person }: { person: Person }): JSX.Element {
           <span className="rt-center-kicker">学术脉络</span>
           <strong className="rt-center-name">{person.name}</strong>
           <span className="rt-center-meta">
-            {person.yearsDisplay} · {group?.name ?? "未分派"} · {total} 条库内关系
+            {person.yearsDisplay} · {group?.name ?? "未分派"} · 库内 {total} 人
+            {external ? ` · 库外 ${external} 人` : ""}
           </span>
         </div>
         <div className="rt-cell rt-cell-right">
@@ -76,7 +104,7 @@ export function RelationTree({ person }: { person: Person }): JSX.Element {
         </div>
       </div>
       <p className="rt-hint">
-        渊源在上、影响在下、合作在左、竞争在右；点分组可展开，人名可跳到对应档案。只显示本库内可成链的关系。
+        渊源在上、影响在下、合作在左、竞争在右；点分组可展开，库内人名跳到对应档案。标「库外」的人物不在本库，点击跳转必应搜索，不画关系线、不计入库内关系。
       </p>
     </section>
   );

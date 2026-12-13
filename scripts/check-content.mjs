@@ -77,7 +77,12 @@ for (const person of site.people) {
     if (cfg.people[person.slug] && person.sectionsFound.relations) {
       const sub = person.sections.find((s) => s.title.startsWith("五、"))?.subs.find((s) => s.title.includes(label));
       if (sub && person.relations[key].length === 0) {
-        warnings.push(`${person.name} 的「${label}」没有可识别的库内条目（正文保留）`);
+        const external = person.externalRelations[key].length;
+        warnings.push(
+          external
+            ? `${person.name} 的「${label}」没有库内条目，已列出 ${external} 位库外人物（不建关系边）`
+            : `${person.name} 的「${label}」没有可识别的库内条目（正文保留）`,
+        );
       }
     }
   }
@@ -87,6 +92,23 @@ if (site.stats.edges !== site.edges.length) errors.push("关系统计与边列�
 for (const e of site.edges) {
   const ids = new Set(site.people.map((p) => p.slug));
   if (!ids.has(e.source) || !ids.has(e.target)) errors.push(`关系边端点不在库内：${e.source} → ${e.target}`);
+}
+for (const p of site.people) {
+  for (const [key, list] of Object.entries(p.externalRelations)) {
+    const seen = new Set();
+    for (const r of list) {
+      if (!r.name) errors.push(`${p.name} 的「${key}」存在无名库外人物`);
+      if (!r.url.startsWith("https://cn.bing.com/search?q=")) {
+        errors.push(`${p.name} 的库外人物「${r.name}」检索链接不合格：${r.url}`);
+      }
+      if (!r.url.endsWith(encodeURIComponent(r.query))) {
+        errors.push(`${p.name} 的库外人物「${r.name}」检索词与链接不一致`);
+      }
+      const id = `${key}|${r.name}|${r.en}`;
+      if (seen.has(id)) errors.push(`${p.name} 的「${key}」库外人物重复：${r.name}`);
+      seen.add(id);
+    }
+  }
 }
 
 if (warnings.length) {
@@ -101,10 +123,9 @@ if (errors.length) {
 }
 
 const perPerson = site.people
-  .map((p) => `${p.name} ${p.relationCount}`)
-  .join(" / ");
+  .map((p) => `\n  · ${p.name} ${p.relationCount}`);
 console.log(
   `\n✓ 校验通过：${site.stats.persons} 份档案 · 5 段结构 · 2 张四列表 · ${site.stats.edges} 条关系（${site.stats.pairs} 组人物）`,
 );
 console.log(`  各人关系数：${perPerson}`);
-console.log(`  时期分布：${site.periods.map((p) => `${p.name} ${site.people.filter((x) => x.periodId === p.id).length}`).join(" · ")}`);
+console.log(`  时期分布：${site.periods.map((p) => `\n  · ${p.name} ${site.people.filter((x) => x.periodId === p.id).length}`)}`);

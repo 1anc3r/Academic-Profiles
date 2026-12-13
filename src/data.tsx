@@ -1,6 +1,6 @@
 import { Fragment, type JSX } from "react";
 import raw from "./generated/site.json";
-import type { Group, Period, Person, RelationKey, RelationType, RepresentativeWork, Site } from "./types";
+import type { ExternalRelation, Group, Period, Person, RelationKey, RelationType, RepresentativeWork, Site } from "./types";
 
 export const site = raw as unknown as Site;
 
@@ -95,6 +95,15 @@ export function relationNames(person: Person, key: RelationKey): Person[] {
     .filter((p): p is Person => Boolean(p));
 }
 
+/** 库外关联：正文里出现、但本库没有对应人物档案，因此不建边。 */
+export function externalRelationsOf(person: Person, key: RelationKey): ExternalRelation[] {
+  return person.externalRelations?.[key] ?? [];
+}
+
+export function externalRelationCount(person: Person): number {
+  return relationKeys.reduce((n, key) => n + externalRelationsOf(person, key).length, 0);
+}
+
 /**
  * 关系概览的纯文本版：供对照表做「异同」判断等需要字符串的地方使用。
  */
@@ -114,7 +123,6 @@ export function relationSummary(person: Person): JSX.Element {
   const groups = relationKeys
     .map((key) => ({ key, people: relationNames(person, key) }))
     .filter((group) => group.people.length > 0);
-
   if (!groups.length) {
     return <span>档案未以列表形式列出库内关系。</span>;
   }
