@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { JSX, KeyboardEvent } from "react";
-import { site } from "../data";
+import { site, totalWorkCount } from "../data";
 import { navigate } from "../lib/router";
-import { search, type SearchEntry } from "../lib/search";
+import { loadSearch, search, searchReady, type SearchEntry } from "../lib/search";
 
 interface FlatResult {
   entry: SearchEntry;
@@ -26,7 +26,9 @@ function Highlight({ text, query }: { text: string; query: string }): JSX.Elemen
 export function SearchOverlay({ onClose }: { onClose: () => void }): JSX.Element {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const groups = useMemo(() => search(query), [query]);
+  const [ready, setReady] = useState<boolean>(() => searchReady());
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const groups = useMemo(() => (ready ? search(query) : []), [query, ready]);
   const flat: FlatResult[] = useMemo(
     () =>
       groups.flatMap((group) =>
@@ -46,6 +48,21 @@ export function SearchOverlay({ onClose }: { onClose: () => void }): JSX.Element
   }, []);
 
   useEffect(() => setCursor(0), [query]);
+
+  useEffect(() => {
+    if (ready) return;
+    let cancelled = false;
+    loadSearch()
+      .then(() => {
+        if (!cancelled) setReady(true);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready]);
 
   function open(entry: SearchEntry | undefined): void {
     if (!entry) return;
@@ -109,12 +126,24 @@ export function SearchOverlay({ onClose }: { onClose: () => void }): JSX.Element
           {!query.trim() && (
             <div className="search-empty">
               <p className="muted small">
-                共 {site.stats.persons} 位人物、{site.people.reduce((n, p) => n + p.works.length, 0)} 部著作可检索。
+                共 {site.stats.persons} 位人物、{totalWorkCount} 部著作可检索。
               </p>
             </div>
           )}
 
-          {query.trim() && groups.length === 0 && (
+          {query.trim() && !ready && !loadError && (
+            <p className="search-empty" role="status">
+              正在加载检索索引…
+            </p>
+          )}
+
+          {query.trim() && !ready && loadError && (
+            <p className="search-empty" role="alert">
+              检索索引加载失败：{loadError}
+            </p>
+          )}
+
+          {query.trim() && ready && groups.length === 0 && (
             <p className="search-empty">没有找到与「{query}」相关的内容。</p>
           )}
 

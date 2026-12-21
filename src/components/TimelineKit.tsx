@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import { memo, type JSX } from "react";
 import { formatYear, site } from "../data";
 
 /* ------------------------------------------------------------------ *
@@ -39,7 +39,7 @@ export function tickYears(from: number, to: number): number[] {
 }
 
 /** 时期带：底色 + 时期名。labelOffset 为标签距带顶的偏移，不传则不画标签。 */
-export function PeriodBands({
+export const PeriodBands = memo(function PeriodBands({
   x,
   from,
   to,
@@ -75,10 +75,20 @@ export function PeriodBands({
       })}
     </>
   );
-}
+});
 
 /** 年份轴：等距刻度线 + 年份文字。 */
-export function AxisTicks({ x, from, to, y }: { x: Scale; from: number; to: number; y: number }): JSX.Element {
+export const AxisTicks = memo(function AxisTicks({
+  x,
+  from,
+  to,
+  y,
+}: {
+  x: Scale;
+  from: number;
+  to: number;
+  y: number;
+}): JSX.Element {
   return (
     <>
       {tickYears(from, to).map((year) => (
@@ -91,7 +101,7 @@ export function AxisTicks({ x, from, to, y }: { x: Scale; from: number; to: numb
       ))}
     </>
   );
-}
+});
 
 /** 年份轴基线 */
 export function AxisLine({ x1, x2, y }: { x1: number; x2: number; y: number }): JSX.Element {
@@ -136,7 +146,7 @@ export type LegendItem =
   | { kind: "marker"; label: string };
 
 /** 时间轴图例：大图与小图共用同一套图例样式。 */
-export function TimelineLegend({ items }: { items: LegendItem[] }): JSX.Element {
+export const TimelineLegend = memo(function TimelineLegend({ items }: { items: LegendItem[] }): JSX.Element {
   return (
     <div className="chart-legend">
       {items.map((item) => {
@@ -186,4 +196,4 @@ export function TimelineLegend({ items }: { items: LegendItem[] }): JSX.Element 
       })}
     </div>
   );
-}
+});

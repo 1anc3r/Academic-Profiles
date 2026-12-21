@@ -899,9 +899,22 @@ export function buildSite(root) {
   }
   const edges = [...edgeMap.values()];
 
-  for (const p of people) {
-    p.relationCount = edges.filter((e) => e.source === p.slug || e.target === p.slug).length;
+  /* 关系口径（唯一真源）：
+     - 「关系 / 组关系」= 库内唯一人物对（无向，同一对人物无论有多少条带类型记录、方向如何，只计 1 组）；
+       stats.relations 以此为准，人物 relationCount = 该人物在库内的唯一关联人物数。
+     - 「关系记录」= 原始带类型记录（type|source|target 去重后的边），stats.relationRecords 另计。
+     前端 src/data.tsx 的 mergePairEdges / relationsOf 使用同一口径（优先级 origin>influence>collaboration>competition）。 */
+  const neighboursBySlug = new Map(people.map((p) => [p.slug, new Set()]));
+  for (const e of edges) {
+    neighboursBySlug.get(e.source)?.add(e.target);
+    neighboursBySlug.get(e.target)?.add(e.source);
   }
+  for (const p of people) {
+    p.relationCount = neighboursBySlug.get(p.slug).size;
+  }
+  const relationPairKeys = new Set(
+    edges.map((e) => (e.source < e.target ? `${e.source}|${e.target}` : `${e.target}|${e.source}`)),
+  );
 
   const totalChars = people.reduce((n, p) => n + p.chars, 0);
   const externalTotal = people.reduce(
@@ -920,8 +933,10 @@ export function buildSite(root) {
     stats: {
       persons: people.length,
       groups: new Set(people.map((p) => p.group)).size,
-      edges: edges.length,
-      pairs: new Set(edges.map((e) => [e.source, e.target].sort().join("|"))).size,
+      /* 统一口径：关系数 = 唯一人物对（组关系），与关系网、人物卡、关系树一致 */
+      relations: relationPairKeys.size,
+      /* 原始带类型关系记录数（同一对人物可有多条），仅用于说明与校验，不参与任何“关系数”展示 */
+      relationRecords: edges.length,
       externalRelations: externalTotal,
       chars: totalChars,
       spanStart: cfg.periods[0]?.start ?? 1700,

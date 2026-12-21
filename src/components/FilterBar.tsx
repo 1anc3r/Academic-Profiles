@@ -1,8 +1,8 @@
 import type { CSSProperties, JSX } from "react";
-import type { Group, Period, Person } from "../types";
+import type { Group, Period, PersonBase } from "../types";
 
 interface FilterBarProps {
-  people: Person[];
+  people: readonly PersonBase[];
   groups: Group[];
   periods: Period[];
   group: string | null;

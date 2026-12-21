@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { JSX, ReactNode } from "react";
 import { Blocks } from "../lib/text";
-import { groupOf, periodOf, site } from "../data";
+import { groupOf, peopleByBirth, periodOf, personIndex } from "../data";
 import { href } from "../lib/router";
 import { LifeTimeline, WorksTimeline } from "../components/PersonTimelines";
 import { RelationTree } from "../components/RelationTree";
@@ -46,10 +46,9 @@ export function PersonPage({ person, q }: { person: Person; q: string | null }):
   const [active, setActive] = useState("sec-loc");
   const [tocOpen, setTocOpen] = useState(false);
 
-  const sorted = useMemo(() => [...site.people].sort((a, b) => (a.birth ?? 9999) - (b.birth ?? 9999)), []);
-  const index = sorted.findIndex((p) => p.slug === person.slug);
-  const prev = index > 0 ? sorted[index - 1] : null;
-  const next = index >= 0 && index < sorted.length - 1 ? sorted[index + 1] : null;
+  const index = personIndex(person);
+  const prev = index > 0 ? peopleByBirth[index - 1] : null;
+  const next = index >= 0 && index < peopleByBirth.length - 1 ? peopleByBirth[index + 1] : null;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -63,11 +62,14 @@ export function PersonPage({ person, q }: { person: Person; q: string | null }):
   }, [person.slug, q]);
 
   useEffect(() => {
+    /* 目录节点在本次人物渲染后位置固定：缓存元素引用，滚动帧里只读 getBoundingClientRect。 */
+    const targets = entries
+      .map((entry) => ({ id: entry.id, el: document.getElementById(entry.id) }))
+      .filter((t): t is { id: string; el: HTMLElement } => Boolean(t.el));
     const onScroll = () => {
       let current = entries[0]?.id ?? "sec-loc";
-      for (const entry of entries) {
-        const el = document.getElementById(entry.id);
-        if (el && el.getBoundingClientRect().top <= 140) current = entry.id;
+      for (const target of targets) {
+        if (target.el.getBoundingClientRect().top <= 140) current = target.id;
       }
       setActive(current);
     };

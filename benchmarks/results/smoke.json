@@ -1,0 +1,1071 @@
+{
+  "summary": {
+    "startedAt": "2026-12-21T14:57:29.027Z",
+    "finishedAt": "2026-12-21T14:58:19.467Z",
+    "dist": "D:\\Work\\JZJK\\00效率工具\\Academic-Profiles\\dist",
+    "chrome": "Chrome/160.0.8195.19",
+    "node": "v25.6.1",
+    "total": 170,
+    "passed": 170,
+    "failed": 0,
+    "fatal": null,
+    "byGroup": {
+      "data": {
+        "total": 24,
+        "failed": 0
+      },
+      "home": {
+        "total": 7,
+        "failed": 0
+      },
+      "timeline": {
+        "total": 24,
+        "failed": 0
+      },
+      "relations": {
+        "total": 33,
+        "failed": 0
+      },
+      "compare": {
+        "total": 21,
+        "failed": 0
+      },
+      "person": {
+        "total": 25,
+        "failed": 0
+      },
+      "person-hit": {
+        "total": 5,
+        "failed": 0
+      },
+      "about": {
+        "total": 4,
+        "failed": 0
+      },
+      "search": {
+        "total": 22,
+        "failed": 0
+      },
+      "spa": {
+        "total": 5,
+        "failed": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "group": "data",
+      "name": "stats.persons = 100",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "group": "data",
+      "name": "stats.groups = 15",
+      "ok": true,
+      "detail": "15"
+    },
+    {
+      "group": "data",
+      "name": "stats.relations = 409（唯一人物对口径）",
+      "ok": true,
+      "detail": "409"
+    },
+    {
+      "group": "data",
+      "name": "stats.relationRecords = 553（带类型记录）",
+      "ok": true,
+      "detail": "553"
+    },
+    {
+      "group": "data",
+      "name": "stats.externalRelations = 677（库外关联）",
+      "ok": true,
+      "detail": "677"
+    },
+    {
+      "group": "data",
+      "name": "people.length = 100",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "group": "data",
+      "name": "groups.length = 15",
+      "ok": true,
+      "detail": "15"
+    },
+    {
+      "group": "data",
+      "name": "edges.length = 553",
+      "ok": true,
+      "detail": "553"
+    },
+    {
+      "group": "data",
+      "name": "唯一人物对 = 409",
+      "ok": true,
+      "detail": "409"
+    },
+    {
+      "group": "data",
+      "name": "stats.relations 与边表去重结果一致",
+      "ok": true,
+      "detail": "409"
+    },
+    {
+      "group": "data",
+      "name": "stats.relationRecords 与边表长度一致",
+      "ok": true,
+      "detail": "553"
+    },
+    {
+      "group": "data",
+      "name": "所有边的端点都在 people 中",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "group": "data",
+      "name": "没有自环",
+      "ok": true,
+      "detail": "0 self-loops"
+    },
+    {
+      "group": "data",
+      "name": "边类型仅 origin/influence/collaboration/competition",
+      "ok": true,
+      "detail": "influence,collaboration,origin,competition"
+    },
+    {
+      "group": "data",
+      "name": "每人的 relationCount == 唯一库内关联人数（100/100）",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "data",
+      "name": "Σ relationCount = 2 × 409 = 818",
+      "ok": true,
+      "detail": "818"
+    },
+    {
+      "group": "data",
+      "name": "details 覆盖全部 100 人",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "group": "data",
+      "name": "details 键集合 == people slug 集合",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "group": "data",
+      "name": "库外关联合计 = 677",
+      "ok": true,
+      "detail": "677"
+    },
+    {
+      "group": "data",
+      "name": "每人都有 group 且属于 15 个流派",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "group": "data",
+      "name": "著作合计 = 719 部",
+      "ok": true,
+      "detail": "719"
+    },
+    {
+      "group": "data",
+      "name": "赫伯特·A·西蒙 relationCount = 33",
+      "ok": true,
+      "detail": "33"
+    },
+    {
+      "group": "data",
+      "name": "赫伯特·A·西蒙 唯一人物对 = 33（42 条记录合并）",
+      "ok": true,
+      "detail": "33"
+    },
+    {
+      "group": "data",
+      "name": "赫伯特·A·西蒙 合并后记录数 = 42 → 33 人",
+      "ok": true,
+      "detail": "{\"records\":42,\"people\":33}"
+    },
+    {
+      "group": "home",
+      "name": ".home .card-grid > * × 100",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "group": "home",
+      "name": "渲染就绪（readyAt=368ms，正文 11473 字符）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "group": "home",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "home",
+      "name": "首页统计条目",
+      "ok": true,
+      "detail": "[\"人物\",\"流派\",\"跨度\",\"关系\",\"字数\"]"
+    },
+    {
+      "group": "home",
+      "name": "首页统计数值（人物/流派/跨度/关系/字数）",
+      "ok": true,
+      "detail": "[\"100\",\"15\",\"1400—至今\",\"409\",\"548,284\"]"
+    },
+    {
+      "group": "home",
+      "name": "人物卡片：赫伯特·A·西蒙 显示「33 条关系」（唯一库内关联人数）",
+      "ok": true,
+      "detail": "行为科学公共行政学1916—2001赫伯特·A·西蒙Herbert A. Simon他把“决策”放在行政的中心，也把“有限理性”刻进了现代社会科学的地基；一个用"
+    },
+    {
+      "group": "home",
+      "name": "document.title",
+      "ok": true,
+      "detail": "\"学术人物志\""
+    },
+    {
+      "group": "timeline",
+      "name": ".timeline-chart .tl-row × 10",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "group": "timeline",
+      "name": "渲染就绪（readyAt=298ms，正文 1295 字符）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "group": "timeline",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "timeline",
+      "name": "初始首行",
+      "ok": true,
+      "detail": "\"尼科洛·马基雅维利\""
+    },
+    {
+      "group": "timeline",
+      "name": "每行都有姓名",
+      "ok": true,
+      "detail": 10
+    },
+    {
+      "group": "relations",
+      "name": ".graph-svg .graph-node × 100",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "group": "relations",
+      "name": "渲染就绪（readyAt=308ms，正文 1180 字符）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "group": "relations",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "relations",
+      "name": "连线 path 数 = 409",
+      "ok": true,
+      "detail": "409"
+    },
+    {
+      "group": "relations",
+      "name": "节点 aria-label：赫伯特·A·西蒙，33 条关系",
+      "ok": true,
+      "detail": "赫伯特·A·西蒙，33 条关系"
+    },
+    {
+      "group": "relations",
+      "name": "初始人数文案",
+      "ok": true,
+      "detail": "\"100 位人物\""
+    },
+    {
+      "group": "compare",
+      "name": ".compare-page .picker-card × 100",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "group": "compare",
+      "name": "渲染就绪（readyAt=341ms，正文 6751 字符）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "group": "compare",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "compare",
+      "name": "已选人物数 = 3",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "group": "compare",
+      "name": "已选人物包含 赫伯特·A·西蒙",
+      "ok": true,
+      "detail": "马克斯·韦伯 / 赫伯特·A·西蒙 / 艾伦·威尔达夫斯基"
+    },
+    {
+      "group": "compare",
+      "name": "对照表 tbody 行数 = 7",
+      "ok": true,
+      "detail": "7"
+    },
+    {
+      "group": "compare",
+      "name": "对照表列数 = 4（维度 + 3 人）",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "group": "person",
+      "name": ".person-page .person-section × 5",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "group": "person",
+      "name": "渲染就绪（readyAt=510ms，正文 6183 字符）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "group": "person",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "person",
+      "name": "人物姓名",
+      "ok": true,
+      "detail": "\"赫伯特·A·西蒙\""
+    },
+    {
+      "group": "person",
+      "name": "TOC 含 4 个锚点（#sec-works/#sec-thoughts/#sec-relations/#sec-loc）",
+      "ok": true,
+      "detail": "#sec-loc,#sec-timeline,#sec-works,#sec-thoughts,#thought-0,#thought-1,#thought-2,#thought-3,#thought-4,#sec-relations"
+    },
+    {
+      "group": "person",
+      "name": "思想区块 = 5",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "group": "person",
+      "name": "关系树 4 组且初始收起",
+      "ok": true,
+      "detail": "{\"g\":4,\"li\":0}"
+    },
+    {
+      "group": "person",
+      "name": "关系树 origins 库内数 = 4",
+      "ok": true,
+      "detail": "\"4\""
+    },
+    {
+      "group": "person",
+      "name": "关系树 origins 库外数 = 3",
+      "ok": true,
+      "detail": "\"库外 3\""
+    },
+    {
+      "group": "person",
+      "name": "关系树 influences 库内数 = 14",
+      "ok": true,
+      "detail": "\"14\""
+    },
+    {
+      "group": "person",
+      "name": "关系树 influences 库外数 = 4",
+      "ok": true,
+      "detail": "\"库外 4\""
+    },
+    {
+      "group": "person",
+      "name": "关系树 collaborations 库内数 = 1",
+      "ok": true,
+      "detail": "\"1\""
+    },
+    {
+      "group": "person",
+      "name": "关系树 collaborations 库外数 = 4",
+      "ok": true,
+      "detail": "\"库外 4\""
+    },
+    {
+      "group": "person",
+      "name": "关系树 competitions 库内数 = 14",
+      "ok": true,
+      "detail": "\"14\""
+    },
+    {
+      "group": "person",
+      "name": "关系树 competitions 无库外标记",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "group": "person-hit",
+      "name": ".person-page .person-section × 5",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "group": "person-hit",
+      "name": "渲染就绪（readyAt=475ms，正文 6200 字符）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "group": "person-hit",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "person-hit",
+      "name": "人物姓名",
+      "ok": true,
+      "detail": "\"赫伯特·A·西蒙\""
+    },
+    {
+      "group": "person-hit",
+      "name": "关键词「有限理性」高亮 mark 存在",
+      "ok": true,
+      "detail": "marks=19 first=\"有限理性\""
+    },
+    {
+      "group": "about",
+      "name": ".about-page .about-section 存在（×2）",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "group": "about",
+      "name": "渲染就绪（readyAt=138ms，正文 593 字符）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "group": "about",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "about",
+      "name": "关于页正文含「学术人物志」/「100 位学术人物」",
+      "ok": true,
+      "detail": "跳到正文 学术人物志 ACADEMIC PROFILES 人物 时间轴 关系网 对照 关于 搜索 / ABOUT 关于 "
+    },
+    {
+      "group": "search",
+      "name": "点击搜索按钮打开覆盖层并聚焦输入框",
+      "ok": true,
+      "detail": "{\"open\":true,\"focused\":true}"
+    },
+    {
+      "group": "search",
+      "name": "查询「西」→ 11 行 / 11 组",
+      "ok": true,
+      "detail": "{\"rows\":11,\"groups\":11}"
+    },
+    {
+      "group": "search",
+      "name": "查询「西蒙」→ 2 行 / 2 组",
+      "ok": true,
+      "detail": "{\"rows\":2,\"groups\":2}"
+    },
+    {
+      "group": "search",
+      "name": "「西蒙」首组标题为 赫伯特·A·西蒙（首行=档案 + 简介片段）",
+      "ok": true,
+      "detail": "首组标题=赫伯特·A·西蒙 / 首行=档案他把“决策”放在行政的中心，也把“有限理性”刻进了现代社会科学的地基；一个用计算机模拟人类思维的行政学家。"
+    },
+    {
+      "group": "search",
+      "name": "查询「simon」→ 1 行 / 1 组",
+      "ok": true,
+      "detail": "{\"rows\":1,\"groups\":1}"
+    },
+    {
+      "group": "search",
+      "name": "查询「有限」→ 7 行 / 4 组",
+      "ok": true,
+      "detail": "{\"rows\":7,\"groups\":4}"
+    },
+    {
+      "group": "search",
+      "name": "查询「有限理性」→ 6 行 / 3 组",
+      "ok": true,
+      "detail": "{\"rows\":6,\"groups\":3}"
+    },
+    {
+      "group": "search",
+      "name": "查询「决策」→ 20 行 / 11 组",
+      "ok": true,
+      "detail": "{\"rows\":20,\"groups\":11}"
+    },
+    {
+      "group": "search",
+      "name": "查询「组织」→ 50 行 / 22 组",
+      "ok": true,
+      "detail": "{\"rows\":50,\"groups\":22}"
+    },
+    {
+      "group": "search",
+      "name": "查询「p」→ 196 行 / 66 组",
+      "ok": true,
+      "detail": "{\"rows\":196,\"groups\":66}"
+    },
+    {
+      "group": "search",
+      "name": "查询「xyz」→ 0 行 / 0 组",
+      "ok": true,
+      "detail": "{\"rows\":0,\"groups\":0}"
+    },
+    {
+      "group": "search",
+      "name": "无结果空态提示",
+      "ok": true,
+      "detail": "没有找到与「xyz」相关的内容。"
+    },
+    {
+      "group": "search",
+      "name": "查询「马基雅维利」→ 1 行 / 1 组",
+      "ok": true,
+      "detail": "{\"rows\":1,\"groups\":1}"
+    },
+    {
+      "group": "search",
+      "name": "Backspace 清空后 value='' 且 0 行",
+      "ok": true,
+      "detail": "{\"value\":\"\",\"rows\":0}"
+    },
+    {
+      "group": "search",
+      "name": "空态文案「共 100 位人物、719 部著作可检索」",
+      "ok": true,
+      "detail": "共 100 位人物、719 部著作可检索。"
+    },
+    {
+      "group": "search",
+      "name": "Esc 关闭覆盖层",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "group": "search",
+      "name": "按 / 重新打开覆盖层",
+      "ok": true,
+      "detail": "open=true"
+    },
+    {
+      "group": "search",
+      "name": "找到首条结果可点击点",
+      "ok": true,
+      "detail": "SPAN@720,239"
+    },
+    {
+      "group": "search",
+      "name": "点击结果 → 跳转人物页（#/p/…，覆盖层关闭）",
+      "ok": true,
+      "detail": "#/p/herbert-simon overlay=false"
+    },
+    {
+      "group": "search",
+      "name": "跳转后人物为 赫伯特·A·西蒙",
+      "ok": true,
+      "detail": "\"赫伯特·A·西蒙\""
+    },
+    {
+      "group": "search",
+      "name": "跳转后人物页渲染",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "group": "search",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "relations",
+      "name": "初始：100 节点 / 409 连线 / 100 位人物",
+      "ok": true,
+      "detail": "{\"n\":100,\"e\":409,\"c\":\"100 位人物\"}"
+    },
+    {
+      "group": "relations",
+      "name": "找到 赫伯特·A·西蒙 节点（33 条关系）",
+      "ok": true,
+      "detail": "赫伯特·A·西蒙，33 条关系"
+    },
+    {
+      "group": "relations",
+      "name": "选中西蒙 → ego 34 节点 / 113 连线",
+      "ok": true,
+      "detail": "{\"n\":34,\"e\":113}"
+    },
+    {
+      "group": "relations",
+      "name": "选中态：badge=自我中心网络 / panel=赫伯特·A·西蒙 / 1 个选中节点",
+      "ok": true,
+      "detail": "{\"badge\":\"自我中心网络\",\"panel\":\"赫伯特·A·西蒙\",\"sel\":1}"
+    },
+    {
+      "group": "relations",
+      "name": "ego 内存在可改选的邻居",
+      "ok": true,
+      "detail": "候选 33 个，首个=威廉·F·魏劳毕，8 条关系"
+    },
+    {
+      "group": "relations",
+      "name": "改选邻居 → 9 节点 / 25 连线（威廉·F·魏劳毕 ego）",
+      "ok": true,
+      "detail": "{\"n\":9,\"e\":25}"
+    },
+    {
+      "group": "relations",
+      "name": "panel 切换为邻居（威廉·F·魏劳毕）",
+      "ok": true,
+      "detail": "威廉·F·魏劳毕"
+    },
+    {
+      "group": "relations",
+      "name": "取消选中 → 100 节点 / 409 连线 / badge 消失 / panel 关闭",
+      "ok": true,
+      "detail": "{\"n\":100,\"e\":409,\"badge\":null,\"panel\":null}"
+    },
+    {
+      "group": "relations",
+      "name": "找到「渊源」「竞争」类型筛选项",
+      "ok": true,
+      "detail": "origin=渊源237 compete=竞争70"
+    },
+    {
+      "group": "relations",
+      "name": "关闭「渊源」→ 100 节点 / 268 连线",
+      "ok": true,
+      "detail": "{\"n\":100,\"e\":268}"
+    },
+    {
+      "group": "relations",
+      "name": "再关闭「竞争」→ 186 连线",
+      "ok": true,
+      "detail": "186"
+    },
+    {
+      "group": "relations",
+      "name": "恢复「渊源」→ 339 连线",
+      "ok": true,
+      "detail": "339"
+    },
+    {
+      "group": "relations",
+      "name": "恢复「竞争」→ 409 连线",
+      "ok": true,
+      "detail": "409"
+    },
+    {
+      "group": "relations",
+      "name": "再关闭「渊源」→ 268 连线",
+      "ok": true,
+      "detail": "268"
+    },
+    {
+      "group": "relations",
+      "name": "找到「行为科学公共行政学」流派筛选",
+      "ok": true,
+      "detail": "全部 / 政治哲学13 / 政治经济学5 / 传统公共行政学10 / 管理主义5 / 行为科学公共行政学8 / 行为科学8 / 新公共行政学3"
+    },
+    {
+      "group": "relations",
+      "name": "流派筛选「行为科学公共行政学」→ 8 节点 / 11 连线",
+      "ok": true,
+      "detail": "{\"n\":8,\"e\":11}"
+    },
+    {
+      "group": "relations",
+      "name": "切回「全部」→ 100 节点 / 268 连线",
+      "ok": true,
+      "detail": "{\"n\":100,\"e\":268}"
+    },
+    {
+      "group": "relations",
+      "name": "搜索「西蒙」→ 23 节点 / 64 连线 / panel=赫伯特·A·西蒙",
+      "ok": true,
+      "detail": "{\"n\":23,\"e\":64,\"panel\":\"赫伯特·A·西蒙\"}"
+    },
+    {
+      "group": "relations",
+      "name": "搜索「西蒙」人数文案 = 2 / 100 位",
+      "ok": true,
+      "detail": "\"2 / 100 位\""
+    },
+    {
+      "group": "relations",
+      "name": "清空搜索 → 100 节点 / 268 连线 / 100 位人物",
+      "ok": true,
+      "detail": "{\"n\":100,\"e\":268,\"c\":\"100 位人物\"}"
+    },
+    {
+      "group": "relations",
+      "name": "找到 svg 背景空白拖动点",
+      "ok": true,
+      "detail": "svg@530.5,495.7"
+    },
+    {
+      "group": "relations",
+      "name": "背景拖动 → transform 平移发生变化",
+      "ok": true,
+      "detail": "translate(0,0) scale(1) → translate(109.8686431953881,34.958204653078035) scale(1)"
+    },
+    {
+      "group": "relations",
+      "name": "滚轮缩放 → transform 的 scale 变化",
+      "ok": true,
+      "detail": "translate(109.8686431953881,34.958204653078035) scale(1) → translate(-97.4334195060328,-246.18076839250602) scale(1.771561000000001)"
+    },
+    {
+      "group": "relations",
+      "name": "找到复位按钮",
+      "ok": true,
+      "detail": "BUTTON@873.9,495.7"
+    },
+    {
+      "group": "relations",
+      "name": "复位 → 视图回到 translate(0,0) scale(1)",
+      "ok": true,
+      "detail": "translate(0,0) scale(1)"
+    },
+    {
+      "group": "relations",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "timeline",
+      "name": "初始 10 行，首行 尼科洛·马基雅维利",
+      "ok": true,
+      "detail": "{\"rows\":10,\"first\":\"尼科洛·马基雅维利\"}"
+    },
+    {
+      "group": "timeline",
+      "name": "工具栏含 放大/缩小/复位 按钮",
+      "ok": true,
+      "detail": "放大时间轴 | 缩小时间轴 | 复位 | 全史"
+    },
+    {
+      "group": "timeline",
+      "name": "缩放按钮序列宽度 590.2→472.2→377.8→472.2→590.2→复位 737.8",
+      "ok": true,
+      "detail": "590.2 → 472.2 → 377.8 → 472.2 → 590.2 → 737.8"
+    },
+    {
+      "group": "timeline",
+      "name": "找到第 3 行可点击点",
+      "ok": true,
+      "detail": "text@390.9,495.6"
+    },
+    {
+      "group": "timeline",
+      "name": "点击第 3 行 → 右侧 panel 显示「托马斯·孟」",
+      "ok": true,
+      "detail": "\"托马斯·孟\""
+    },
+    {
+      "group": "timeline",
+      "name": "再次点击同一行 → 取消选中（panel 关闭）",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "group": "timeline",
+      "name": "右把手向左拖 170px → 视野窗口变窄",
+      "ok": true,
+      "detail": "width 737.8 → 568.3，left 162.2 → 162.2"
+    },
+    {
+      "group": "timeline",
+      "name": "拖动右把手时左边界保持不变",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "group": "timeline",
+      "name": "横窗向右拖 90px → scrubLeft 右移（视野平移生效）",
+      "ok": true,
+      "detail": "left 162.2 → 251.9，width 568.3"
+    },
+    {
+      "group": "timeline",
+      "name": "横窗向左拖 90px → scrubLeft 回到原处",
+      "ok": true,
+      "detail": "left 162.2 → 162.2"
+    },
+    {
+      "group": "timeline",
+      "name": "右把手再向左拖 70px → 视野进一步变窄",
+      "ok": true,
+      "detail": "width 568.3 → 498.5"
+    },
+    {
+      "group": "timeline",
+      "name": "右把手向右拖 70px → 视野变宽",
+      "ok": true,
+      "detail": "width 498.5 → 568.3"
+    },
+    {
+      "group": "timeline",
+      "name": "纵向滑块向下拖 → 首行人物切换",
+      "ok": true,
+      "detail": "尼科洛·马基雅维利 → 伦纳德·D·怀特"
+    },
+    {
+      "group": "timeline",
+      "name": "纵向滑块拖回 → 首行人物恢复",
+      "ok": true,
+      "detail": "伦纳德·D·怀特 → 尼科洛·马基雅维利"
+    },
+    {
+      "group": "timeline",
+      "name": "滚轮向上（-100 ×6）→ 视野变窄（缩放生效）",
+      "ok": true,
+      "detail": "width 104.5 → 39.4"
+    },
+    {
+      "group": "timeline",
+      "name": "滚轮向下（+100 ×6）→ 视野变宽",
+      "ok": true,
+      "detail": "width 39.4 → 106.4"
+    },
+    {
+      "group": "timeline",
+      "name": "搜索「西蒙」→ 2 行",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "group": "timeline",
+      "name": "筛选结果首行为 赫伯特·A·西蒙",
+      "ok": true,
+      "detail": "赫伯特·A·西蒙 / 詹姆斯·G·马奇"
+    },
+    {
+      "group": "timeline",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "person",
+      "name": "初始人物",
+      "ok": true,
+      "detail": "\"赫伯特·A·西蒙\""
+    },
+    {
+      "group": "person",
+      "name": "TOC 含可点击的 #sec-works 链接",
+      "ok": true,
+      "detail": "A@239,495.8"
+    },
+    {
+      "group": "person",
+      "name": "点击 TOC「学术著作」→ 页面滚动到 #sec-works（顶部进入视口上部）",
+      "ok": true,
+      "detail": "scrollY=2577 sectionTop=92.3"
+    },
+    {
+      "group": "person",
+      "name": "找到「竞争」关系组标题",
+      "ok": true,
+      "detail": "BUTTON@1060.5,606.4"
+    },
+    {
+      "group": "person",
+      "name": "展开「竞争」→ 列表条目数 = 库内 1 + 库外 读数据",
+      "ok": true,
+      "detail": "{\"open\":true,\"items\":14}"
+    },
+    {
+      "group": "person",
+      "name": "再点收起「竞争」",
+      "ok": true,
+      "detail": "{\"open\":false,\"items\":0}"
+    },
+    {
+      "group": "person",
+      "name": "找到「下一位」翻页链接",
+      "ok": true,
+      "detail": "SPAN@1007,677.8"
+    },
+    {
+      "group": "person",
+      "name": "点击「下一位」→ 人物切换且 hash 更新",
+      "ok": true,
+      "detail": "赫伯特·A·西蒙 → 戴维·伊斯顿，#/p/david-easton"
+    },
+    {
+      "group": "person",
+      "name": "新人物页已渲染（≥1 个 person-section）",
+      "ok": true,
+      "detail": "sections=5"
+    },
+    {
+      "group": "person",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "compare",
+      "name": "初始 100 张候选卡 / 已选 3 人 / activeCards=3",
+      "ok": true,
+      "detail": "{\"c\":100,\"s\":3,\"a\":3}"
+    },
+    {
+      "group": "compare",
+      "name": "对照表存在：7 行 × 4 列",
+      "ok": true,
+      "detail": "{\"t\":true,\"r\":7,\"c\":4}"
+    },
+    {
+      "group": "compare",
+      "name": "初始选中顺序（URL ids）= herbert-simon, max-weber, aaron-wildavsky",
+      "ok": true,
+      "detail": "[\"herbert-simon\",\"max-weber\",\"aaron-wildavsky\"]"
+    },
+    {
+      "group": "compare",
+      "name": "候选人搜索「西蒙」→ 4 张卡（2 命中 + 3 已选去重）",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "group": "compare",
+      "name": "候选人计数 = 2 / 100 位",
+      "ok": true,
+      "detail": "\"2 / 100 位\""
+    },
+    {
+      "group": "compare",
+      "name": "清空搜索 → 100 张候选卡 / 100 位人物",
+      "ok": true,
+      "detail": "{\"c\":100,\"cnt\":\"100 位人物\"}"
+    },
+    {
+      "group": "compare",
+      "name": "找到未选中的候选卡",
+      "ok": true,
+      "detail": "尼科洛·马基雅维利（index 0）"
+    },
+    {
+      "group": "compare",
+      "name": "加入第 4 人 → 仍为 3 人、包含新加入者",
+      "ok": true,
+      "detail": "{\"len\":3,\"has\":true}"
+    },
+    {
+      "group": "compare",
+      "name": "最早选中者被挤出（URL 顺序 = 原后两位 + 新加入者；原第一位被挤出）",
+      "ok": true,
+      "detail": "herbert-simon,max-weber,aaron-wildavsky → max-weber,aaron-wildavsky,niccolo-machiavelli（新加入 niccolo-machiavelli）"
+    },
+    {
+      "group": "compare",
+      "name": "对照表 7 行 × 4 列 / URL ids 含新人物 slug",
+      "ok": true,
+      "detail": "{\"r\":7,\"c\":4,\"url\":true}"
+    },
+    {
+      "group": "compare",
+      "name": "找到刚加入的已选卡片",
+      "ok": true,
+      "detail": "index 0"
+    },
+    {
+      "group": "compare",
+      "name": "移除后者 → 剩 2 人、不再包含它",
+      "ok": true,
+      "detail": "{\"len\":2,\"has\":false}"
+    },
+    {
+      "group": "compare",
+      "name": "对照表列数随人数变为 3（维度 + 2 人），行数仍 7",
+      "ok": true,
+      "detail": "{\"r\":7,\"c\":3,\"t\":true}"
+    },
+    {
+      "group": "compare",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "spa",
+      "name": "找到首页第一张人物卡片",
+      "ok": true,
+      "detail": "P@334,495.8"
+    },
+    {
+      "group": "spa",
+      "name": "点击人物卡片 → 人物页渲染（hash #/p/…）",
+      "ok": true,
+      "detail": "#/p/niccolo-machiavelli / 尼科洛·马基雅维利 / sections=5"
+    },
+    {
+      "group": "spa",
+      "name": "找到页头「关系网」导航链接",
+      "ok": true,
+      "detail": "A@990,33"
+    },
+    {
+      "group": "spa",
+      "name": "点击「关系网」→ 100 节点 / 409 连线 / hash=#/relations",
+      "ok": true,
+      "detail": "nodes=100 edges=409 hash=#/relations"
+    },
+    {
+      "group": "spa",
+      "name": "无页面错误",
+      "ok": true,
+      "detail": "0"
+    }
+  ]
+}

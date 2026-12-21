@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import { memo, type JSX } from "react";
 import { periodForYear, representativeTitles, site } from "../data";
 import type { Person } from "../types";
 import {
@@ -44,8 +44,7 @@ function yearsOf(person: Person): number[] {
  * 两张小图共用同一个视野：生卒年、年表事件、著作年份的并集再留一点边距。
  * 这样两张图的年份刻度落在同一条垂直线上，横向可以直接对照。
  */
-function domainOf(person: Person): [number, number] {
-  const years = yearsOf(person);
+function domainOf(person: Person, years: number[]): [number, number] {
   const first = Math.min(...[person.birth, ...years].filter((y): y is number => y !== null));
   const last = Math.max(...[person.death, ...years].filter((y): y is number => y !== null));
   if (!Number.isFinite(first) || !Number.isFinite(last)) return clampDomain(1880, 1960, MIN_SPAN);
@@ -53,8 +52,13 @@ function domainOf(person: Person): [number, number] {
 }
 
 /** 生平跨度条：未知卒年时向右延伸到最后一个已知年份（或出生后 40 年），并用虚线表示待考。 */
-function lifeBar(person: Person, x: Scale, start: number, end: number): { x1: number; x2: number; dashed: boolean } {
-  const years = yearsOf(person);
+function lifeBar(
+  person: Person,
+  x: Scale,
+  start: number,
+  end: number,
+  years: number[],
+): { x1: number; x2: number; dashed: boolean } {
   const birth = person.birth ?? Math.min(...years.length ? years : [start]);
   const lastKnown = Math.max(birth, ...years);
   const fin = person.death ?? Math.max(lastKnown + 2, birth + 40);
@@ -68,8 +72,20 @@ function hasBand(start: number, end: number): boolean {
   return site.periods.some((period) => period.start < end && period.end > start);
 }
 
-function LifeBar({ person, x, start, end }: { person: Person; x: Scale; start: number; end: number }): JSX.Element {
-  const bar = lifeBar(person, x, start, end);
+function LifeBar({
+  person,
+  x,
+  start,
+  end,
+  years,
+}: {
+  person: Person;
+  x: Scale;
+  start: number;
+  end: number;
+  years: number[];
+}): JSX.Element {
+  const bar = lifeBar(person, x, start, end, years);
   return (
     <line
       x1={bar.x1}
@@ -90,6 +106,7 @@ function Frame({
   start,
   end,
   x,
+  years,
   label,
   children,
 }: {
@@ -97,6 +114,7 @@ function Frame({
   start: number;
   end: number;
   x: Scale;
+  years: number[];
   label: string;
   children: (x: Scale) => JSX.Element;
 }): JSX.Element {
@@ -105,14 +123,19 @@ function Frame({
       <PeriodBands x={x} from={start} to={end} y={BAND_TOP} height={AXIS_Y - BAND_TOP} labelOffset={14} />
       <AxisTicks x={x} from={start} to={end} y={AXIS_Y} />
       <AxisLine x1={PAD_L} x2={W - PAD_R} y={AXIS_Y} />
-      <LifeBar person={person} x={x} start={start} end={end} />
+      <LifeBar person={person} x={x} start={start} end={end} years={years} />
       {children(x)}
     </svg>
   );
 }
 
-export function LifeTimeline({ person }: { person: Person }): JSX.Element {
-  const [start, end] = domainOf(person);
+/**
+ * 人物页的两张小图只依赖 person：滚动目录高亮会频繁重渲染 PersonPage，
+ * memo 让两张纯静态 SVG 图在 person 未变时直接跳过（年表/著作年份只遍历一次）。
+ */
+export const LifeTimeline = memo(function LifeTimeline({ person }: { person: Person }): JSX.Element {
+  const years = yearsOf(person);
+  const [start, end] = domainOf(person, years);
   const x = makeScale(start, end);
   const dots = person.timeline.filter((t) => t.sortYear !== null);
   const legend: LegendItem[] = [
@@ -122,7 +145,7 @@ export function LifeTimeline({ person }: { person: Person }): JSX.Element {
   if (hasBand(start, end)) legend.push({ kind: "band", label: "底色为时期带" });
   return (
     <figure className="mini-chart">
-      <Frame person={person} start={start} end={end} x={x} label="生平时间轴">
+      <Frame person={person} start={start} end={end} x={x} years={years} label="生平时间轴">
         {() => (
           <>
             {dots.map((t, i) => (
@@ -137,10 +160,11 @@ export function LifeTimeline({ person }: { person: Person }): JSX.Element {
       <TimelineLegend items={legend} />
     </figure>
   );
-}
+});
 
-export function WorksTimeline({ person }: { person: Person }): JSX.Element {
-  const [start, end] = domainOf(person);
+export const WorksTimeline = memo(function WorksTimeline({ person }: { person: Person }): JSX.Element {
+  const years = yearsOf(person);
+  const [start, end] = domainOf(person, years);
   const x = makeScale(start, end);
   const repTitles = representativeTitles(person);
   const legend: LegendItem[] = [
@@ -151,7 +175,7 @@ export function WorksTimeline({ person }: { person: Person }): JSX.Element {
   if (hasBand(start, end)) legend.push({ kind: "band", label: "底色为时期带" });
   return (
     <figure className="mini-chart">
-      <Frame person={person} start={start} end={end} x={x} label="著作时间轴">
+      <Frame person={person} start={start} end={end} x={x} years={years} label="著作时间轴">
         {() => (
           <>
             {person.works.map((work, i) => {
@@ -175,4 +199,4 @@ export function WorksTimeline({ person }: { person: Person }): JSX.Element {
       <TimelineLegend items={legend} />
     </figure>
   );
-}
+});

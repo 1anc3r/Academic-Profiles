@@ -88,10 +88,32 @@ for (const person of site.people) {
   }
 }
 
-if (site.stats.edges !== site.edges.length) errors.push("关系统计与边列表不一致");
+/* 关系口径校验：stats.relations 必须是唯一人物对数，stats.relationRecords 必须等于带类型记录数，
+   person.relationCount 必须等于该人物的唯一库内关联人数；三者互相自洽。 */
+const pairKeyOf = (e) => (e.source < e.target ? `${e.source}|${e.target}` : `${e.target}|${e.source}`);
+const uniquePairs = new Set(site.edges.map(pairKeyOf));
+if (site.stats.relationRecords !== site.edges.length) errors.push("关系统计 relationRecords 与关系记录列表不一致");
+if (site.stats.relations !== uniquePairs.size) errors.push("关系统计 relations 与唯一人物对数不一致");
+if (site.stats.relations > site.stats.relationRecords) errors.push("唯一人物对数不应大于带类型关系记录数");
+const neighboursBySlug = new Map(site.people.map((p) => [p.slug, new Set()]));
+for (const e of site.edges) {
+  neighboursBySlug.get(e.source)?.add(e.target);
+  neighboursBySlug.get(e.target)?.add(e.source);
+}
 for (const e of site.edges) {
   const ids = new Set(site.people.map((p) => p.slug));
   if (!ids.has(e.source) || !ids.has(e.target)) errors.push(`关系边端点不在库内：${e.source} → ${e.target}`);
+}
+let relationCountSum = 0;
+for (const p of site.people) {
+  const unique = neighboursBySlug.get(p.slug).size;
+  relationCountSum += p.relationCount;
+  if (p.relationCount !== unique) {
+    errors.push(`${p.name} 的 relationCount=${p.relationCount} 与唯一库内关联人数 ${unique} 不一致`);
+  }
+}
+if (relationCountSum !== site.stats.relations * 2) {
+  errors.push(`人物关系数之和 ${relationCountSum} 应等于唯一人物对数 ${site.stats.relations} 的 2 倍`);
 }
 for (const p of site.people) {
   for (const [key, list] of Object.entries(p.externalRelations)) {
@@ -125,7 +147,7 @@ if (errors.length) {
 const perPerson = site.people
   .map((p) => `\n  · ${p.name} ${p.relationCount}`);
 console.log(
-  `\n✓ 校验通过：${site.stats.persons} 份档案 · 5 段结构 · 2 张四列表 · ${site.stats.edges} 条关系（${site.stats.pairs} 组人物）`,
+  `\n✓ 校验通过：${site.stats.persons} 份档案 · 5 段结构 · 2 张四列表 · ${site.stats.relations} 组关系（唯一人物对）· ${site.stats.relationRecords} 条带类型关系记录`,
 );
-console.log(`  各人关系数：${perPerson}`);
+console.log(`  各人关系数（库内唯一关联人物）：${perPerson}`);
 console.log(`  时期分布：${site.periods.map((p) => `\n  · ${p.name} ${site.people.filter((x) => x.periodId === p.id).length}`)}`);

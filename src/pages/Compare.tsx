@@ -4,11 +4,13 @@ import {
   externalRelationCount,
   formatYear,
   groupOf,
+  hydratePerson,
   personBySlug,
   relationSummary,
   relationSummaryText,
   representativeLabel,
   site,
+  type DetailsMap,
 } from "../data";
 import { PeopleSearch } from "../components/PeopleSearch";
 import { navigate } from "../lib/router";
@@ -98,12 +100,17 @@ function normalize(value: string): string {
   return value.replace(/\s+/g, "").replace(/[《》（）()、，。；：·-]/g, "").toLowerCase();
 }
 
-export function ComparePage({ ids }: { ids: string[] }): JSX.Element {
+export function ComparePage({ ids, details }: { ids: string[]; details: DetailsMap }): JSX.Element {
   const selected = useMemo(
     () => ids.filter((id, i) => personBySlug.has(id) && ids.indexOf(id) === i).slice(0, 3),
     [ids],
   );
-  const people = selected.map((id) => personBySlug.get(id)!).filter(Boolean);
+  const people = selected
+    .map((id) => {
+      const index = personBySlug.get(id);
+      return index ? hydratePerson(index, details) : null;
+    })
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   // 若 URL 里含无效 id 或超过 3 个，规范化回写
   useEffect(() => {

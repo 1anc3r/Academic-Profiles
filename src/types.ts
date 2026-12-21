@@ -63,7 +63,11 @@ export interface RepresentativeWork {
   year: number | null;
 }
 
-export interface Person {
+/**
+ * 人物轻量索引字段：列表、筛选、搜索、关系图与卡片需要的全部字段。
+ * 由 scripts/build-content.mjs 写入 src/generated/index.json，首屏同步加载。
+ */
+export interface PersonBase {
   slug: string;
   name: string;
   en: string;
@@ -75,9 +79,30 @@ export interface Person {
   yearsPending: boolean;
   group: string;
   periodId: string | null;
+  oneLiner: string;
+  /** 关系数：库内唯一关联人物数（同一对人物无论有几条带类型记录只计 1；与 stats.relations 同口径） */
+  relationCount: number;
+  chars: number;
+  sourceFile: string;
+  sectionsFound: Record<string, boolean>;
+}
+
+/** 首页卡片等纯索引场景使用：构建期补上著作数与卡片摘要，前端无需加载正文。 */
+export interface PersonIndex extends PersonBase {
+  workCount: number;
+  /** oneLiner 为空时回退 context 前 90 字（与卡片展示逻辑一致，构建期算好）。 */
+  cardLine: string;
+  /** 库外关联条数（构建期汇总，避免为了计数加载 externalRelations）。 */
+  externalCount: number;
+}
+
+/**
+ * 人物档案正文（全站数据体积的约 87%）：独立 chunk，按需/闲时加载，
+ * 见 src/generated/details.json 与 data.tsx 的 loadDetails()。
+ */
+export interface PersonDetails {
   representative: RepresentativeWork[];
   quote: { text: string; source: string; paraphrased: boolean };
-  oneLiner: string;
   context: string;
   coreQuestion: string;
   coreContribution: string;
@@ -101,11 +126,10 @@ export interface Person {
     collaborations: ExternalRelation[];
     competitions: ExternalRelation[];
   };
-  relationCount: number;
-  chars: number;
-  sourceFile: string;
-  sectionsFound: Record<string, boolean>;
 }
+
+/** 完整人物档案 = 轻量索引 + 正文。人物详情、时间轴、对照、关系面板使用。 */
+export interface Person extends PersonIndex, PersonDetails {}
 
 export interface Period {
   id: string;
@@ -148,8 +172,10 @@ export interface Site {
   stats: {
     persons: number;
     groups: number;
-    edges: number;
-    pairs: number;
+    /** 关系数：库内唯一人物对（无向、跨类型合并）——首页、关系网「组关系」、人物 relationCount 的统一口径 */
+    relations: number;
+    /** 原始带类型关系记录数（type|source|target 去重后的边；同一对人物可有多条） */
+    relationRecords: number;
     externalRelations: number;
     chars: number;
     spanStart: number;
@@ -160,5 +186,8 @@ export interface Site {
   people: Person[];
   edges: Edge[];
 }
+
+/** 首屏轻量站点数据：与 Site 同构，但 people 只含索引字段。 */
+export type SiteIndex = Omit<Site, "people"> & { people: PersonIndex[] };
 
 export type RelationKey = "origins" | "influences" | "collaborations" | "competitions";

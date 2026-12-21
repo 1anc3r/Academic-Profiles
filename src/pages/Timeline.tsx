@@ -1,13 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
 import type { JSX } from "react";
-import { representativeLabel, groupOf, personBySlug, periodOf, site } from "../data";
+import {
+  representativeLabel,
+  groupOf,
+  hydratePerson,
+  hydratePeople,
+  personBySlug,
+  periodOf,
+  site,
+  type DetailsMap,
+} from "../data";
 import { FilterBar } from "../components/FilterBar";
 import { PeopleSearch } from "../components/PeopleSearch";
 import { TimelineChart } from "../components/TimelineChart";
 import { href } from "../lib/router";
 import { personMatches } from "../lib/search";
 
-export function TimelinePage(): JSX.Element {
+export function TimelinePage({ details }: { details: DetailsMap }): JSX.Element {
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<string | null>(null);
   const [period, setPeriod] = useState<string | null>(null);
@@ -16,17 +25,21 @@ export function TimelinePage(): JSX.Element {
   const searched = useMemo(() => site.people.filter((p) => personMatches(p, query)), [query]);
   const people = useMemo(
     () =>
-      [...searched]
-        .sort((a, b) => (a.birth ?? 9999) - (b.birth ?? 9999))
-        .filter((p) => (!group || p.group === group) && (!period || p.periodId === period)),
-    [searched, group, period],
+      hydratePeople(
+        [...searched]
+          .sort((a, b) => (a.birth ?? 9999) - (b.birth ?? 9999))
+          .filter((p) => (!group || p.group === group) && (!period || p.periodId === period)),
+        details,
+      ),
+    [searched, group, period, details],
   );
 
   useEffect(() => {
     if (selected && !people.some((p) => p.slug === selected)) setSelected(null);
   }, [people, selected]);
 
-  const person = selected ? personBySlug.get(selected) : undefined;
+  const personIndex = selected ? personBySlug.get(selected) : undefined;
+  const person = personIndex ? hydratePerson(personIndex, details) : undefined;
   const groupInfo = person ? groupOf(person) : undefined;
   const periodInfo = person ? periodOf(person) : undefined;
   // const filterNote = query.trim()

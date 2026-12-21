@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { JSX, PointerEvent as ReactPointerEvent, RefObject } from "react";
 import { formatYear, periodForYear, site } from "../data";
 import type { Person } from "../types";
@@ -11,6 +11,7 @@ import {
   PeriodBands,
   TimelineLegend,
   WorkDot,
+  type LegendItem,
 } from "./TimelineKit";
 
 /** 左侧纵向人物滑块占用的窄栏 */
@@ -33,6 +34,11 @@ const SCRUB_BUCKETS = 160;
 /** 人物名与横条左端之间留的空隙，以及文字基线的上移量 */
 const LABEL_GAP = 8;
 const LABEL_DY = -10;
+/** 默认视野（全站统计的年域向两端各留一点余量） */
+const FIT: [number, number] = [
+  Math.max(DATA_MIN, site.stats.yearMin - 12),
+  Math.min(DATA_MAX, site.stats.yearMax + 14),
+];
 
 const CJK = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef·]/;
 
@@ -51,26 +57,72 @@ function clampDomain(a: number, b: number): [number, number] {
   return [start, start + span];
 }
 
-function workYears(person: Person): number[] {
-  return person.works.map((work) => work.sortYear).filter((year): year is number => year !== null);
+/** 以 anchorYear 为不动点缩放当前视野 */
+function zoomedDomain(factor: number, anchorYear: number, base: [number, number]): [number, number] {
+  const span = base[1] - base[0];
+  const newSpan = Math.min(DATA_SPAN, Math.max(MIN_SPAN, span * factor));
+  const ratio = (anchorYear - base[0]) / span;
+  const start = anchorYear - ratio * newSpan;
+  return clampDomain(start, start + newSpan);
 }
 
-/** 生年：缺失时退回最早的著作年 */
-function lifeStart(person: Person): number {
-  if (person.birth !== null) return person.birth;
-  const years = workYears(person);
-  if (years.length > 0) return Math.min(...years);
-  return person.death !== null ? person.death - 45 : DATA_MIN;
+/** 每人只算一次的生平区间：拖动/缩放时直接沿用，不再反复遍历著作年份 */
+interface LifeSpan {
+  start: number;
+  /** 卒年；缺失（生卒待考）时以最晚著作年收尾，横条同时画成虚线 */
+  end: number;
 }
 
-/** 卒年：缺失（生卒待考）时以最晚著作年收尾，横条同时画成虚线 */
-function lifeEnd(person: Person): number {
-  const start = lifeStart(person);
-  if (person.death !== null) return Math.max(person.death, start);
-  const years = workYears(person);
-  const latest = years.length > 0 ? Math.max(...years) : start + 60;
-  return Math.min(2026, Math.max(latest, start + 20));
+/** 生年：缺失时退回最早的著作年；卒年：缺失时以最晚著作年收尾 */
+function computeSpan(person: Person): LifeSpan {
+  let earliest = Infinity;
+  let latest = -Infinity;
+  for (const work of person.works) {
+    const year = work.sortYear;
+    if (year === null) continue;
+    if (year < earliest) earliest = year;
+    if (year > latest) latest = year;
+  }
+  const hasWorks = latest !== -Infinity;
+  let start: number;
+  if (person.birth !== null) start = person.birth;
+  else if (hasWorks) start = earliest;
+  else if (person.death !== null) start = person.death - 45;
+  else start = DATA_MIN;
+  let end: number;
+  if (person.death !== null) {
+    end = Math.max(person.death, start);
+  } else {
+    const last = hasWorks ? latest : start + 60;
+    end = Math.min(2026, Math.max(last, start + 20));
+  }
+  return { start, end };
 }
+
+interface DotWork {
+  year: number;
+  representative: boolean;
+  /** 原 `works` 数组下标，保证 React key 与既往实现一致 */
+  key: string;
+  /** 悬停提示：`${work.year} 《${work.title}》…` */
+  title: string;
+}
+
+/** 人物行渲染模型：区间、时期配色、标签宽度、著作都在 people 变化时一次算好 */
+interface RowModel extends LifeSpan {
+  person: Person;
+  period: ReturnType<typeof periodForYear>;
+  works: DotWork[];
+  labelWidth: number;
+}
+
+const LEGEND_ITEMS: LegendItem[] = [
+  { kind: "line", label: "生平跨度（待考为虚线）" },
+  { kind: "dot", label: "著作" },
+  { kind: "dot", label: "代表著作", solid: true },
+  { kind: "marker", label: "学术锚点" },
+  { kind: "band", label: "底色为时期带" },
+];
 
 interface Props {
   people: Person[];
@@ -100,11 +152,7 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
   const width = useWidth(boxRef, 900);
   const scrubW = useWidth(scrubRef, 720);
   const clipId = `tl-plot-${useId().replace(/:/g, "")}`;
-  const fit: [number, number] = [
-    Math.max(DATA_MIN, site.stats.yearMin - 12),
-    Math.min(DATA_MAX, site.stats.yearMax + 14),
-  ];
-  const [domain, setDomain] = useState<[number, number]>(() => clampDomain(fit[0], fit[1]));
+  const [domain, setDomain] = useState<[number, number]>(() => clampDomain(FIT[0], FIT[1]));
   const [firstRow, setFirstRow] = useState(0);
 
   const rowCount = Math.min(VISIBLE_ROWS, Math.max(1, people.length));
@@ -115,10 +163,40 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
   const axisY = TOP + rowsHeight;
   const maxFirst = Math.max(0, people.length - rowCount);
   const safeFirst = Math.max(0, Math.min(firstRow, maxFirst));
-  const shownRows = people.slice(safeFirst, safeFirst + rowCount);
 
-  const x = (year: number): number => LEFT + ((year - domain[0]) / (domain[1] - domain[0])) * plotW;
-  const yearAt = (px: number): number => domain[0] + ((px - LEFT) / plotW) * (domain[1] - domain[0]);
+  /** 人物行模型：生平区间、时期配色、标签宽度、可见著作预先算好，拖动时只重算 x 坐标 */
+  const rows = useMemo<RowModel[]>(
+    () =>
+      people.map((person) => {
+        const span = computeSpan(person);
+        const works: DotWork[] = [];
+        person.works.forEach((work, j) => {
+          if (work.sortYear === null) return;
+          const representative = Boolean(work.representative);
+          works.push({
+            year: work.sortYear,
+            representative,
+            key: `${work.title}-${j}`,
+            title: `${work.year} 《${work.title}》${representative ? "代表著作" : ""}`,
+          });
+        });
+        return {
+          person,
+          start: span.start,
+          end: span.end,
+          period: periodForYear(span.start),
+          works,
+          labelWidth: textWidth(person.name, 13, 7.2) + LABEL_GAP + textWidth(person.yearsDisplay, 9, 5.4),
+        };
+      }),
+    [people],
+  );
+  const shownRows = rows.slice(safeFirst, safeFirst + rowCount);
+
+  const x = useCallback(
+    (year: number): number => LEFT + ((year - domain[0]) / (domain[1] - domain[0])) * plotW,
+    [domain, plotW],
+  );
 
   const railDragging = useRef(false);
   const domainFromPerson = useRef(false);
@@ -135,44 +213,114 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
     moved: boolean;
   } | null>(null);
 
-  const clampRow = (row: number): number => Math.max(0, Math.min(maxFirst, Math.round(row)));
+  /* 高频事件（pointermove / wheel）每帧最多提交一次状态；latest ref 让处理函数总能读到最新目标 */
+  const domainRef = useRef(domain);
+  const rafRef = useRef<number | null>(null);
+  const pendingDomainRef = useRef<[number, number] | null>(null);
+  const pendingRowRef = useRef<number | null>(null);
+  const rowsRef = useRef<RowModel[]>(rows);
+  rowsRef.current = rows;
+  const rowCountRef = useRef(rowCount);
+  rowCountRef.current = rowCount;
+  const safeFirstRef = useRef(safeFirst);
+  safeFirstRef.current = safeFirst;
 
-  function zoomAt(factor: number, anchorYear: number): void {
-    setDomain(([a, b]) => {
-      const span = b - a;
-      const newSpan = Math.min(DATA_SPAN, Math.max(MIN_SPAN, span * factor));
-      const ratio = (anchorYear - a) / span;
-      const start = anchorYear - ratio * newSpan;
-      return clampDomain(start, start + newSpan);
-    });
-  }
+  useEffect(
+    () => () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    },
+    [],
+  );
+
+  const applyDomainNow = useCallback((next: [number, number]): void => {
+    pendingDomainRef.current = null;
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    domainRef.current = next;
+    setDomain(next);
+  }, []);
 
   /** 把时间视野移到某位人物活跃的年代（纵向滑块拖动时调用） */
-  function focusPersonAt(row: number): void {
-    if (people.length === 0) return;
-    const index = Math.min(people.length - 1, Math.max(0, row + Math.floor(rowCount / 2)));
-    const person = people[index];
-    const next = clampDomain(lifeStart(person) - 8, lifeEnd(person) + 8);
-    if (next[0] === domain[0] && next[1] === domain[1]) return;
-    domainFromPerson.current = true; // 联动 B 触发的视野变化，不再反过来推动人物窗口
-    setDomain(next);
+  const focusPersonAt = useCallback(
+    (row: number): void => {
+      const list = rowsRef.current;
+      if (list.length === 0) return;
+      const index = Math.min(list.length - 1, Math.max(0, row + Math.floor(rowCountRef.current / 2)));
+      const info = list[index];
+      const next = clampDomain(info.start - 8, info.end + 8);
+      const [a, b] = domainRef.current;
+      if (next[0] === a && next[1] === b) return;
+      domainFromPerson.current = true; // 联动 B 触发的视野变化，不再反过来推动人物窗口
+      applyDomainNow(next);
+    },
+    [applyDomainNow],
+  );
+
+  const flushPending = useCallback((): void => {
+    rafRef.current = null;
+    const row = pendingRowRef.current;
+    pendingRowRef.current = null;
+    if (row !== null) {
+      setFirstRow(row);
+      focusPersonAt(row);
+    }
+    const next = pendingDomainRef.current;
+    pendingDomainRef.current = null;
+    if (next !== null) {
+      domainRef.current = next;
+      setDomain(next);
+    }
+  }, [focusPersonAt]);
+
+  const scheduleFrame = useCallback((): void => {
+    if (rafRef.current === null) rafRef.current = requestAnimationFrame(flushPending);
+  }, [flushPending]);
+
+  /** 抬手/取消时把最后一帧待提交的位置立即落地，避免丢失最后一次移动 */
+  const flushNow = useCallback((): void => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    flushPending();
+  }, [flushPending]);
+
+  const queueDomain = useCallback(
+    (next: [number, number]): void => {
+      domainRef.current = next;
+      pendingDomainRef.current = next;
+      scheduleFrame();
+    },
+    [scheduleFrame],
+  );
+
+  const clampRow = (row: number): number => Math.max(0, Math.min(maxFirst, Math.round(row)));
+
+  /** 工具栏按钮：即时缩放，锚点为当前视野中点 */
+  function zoomAt(factor: number, anchorYear: number): void {
+    applyDomainNow(zoomedDomain(factor, anchorYear, domainRef.current));
   }
 
   /* 时间视野变动时，让人物窗口跟到「该时期活动的人」———— 这是两个滑块的联动 A */
   useEffect(() => {
-    if (people.length === 0 || railDragging.current) return;
+    if (rowsRef.current.length === 0 || railDragging.current) return;
     if (domainFromPerson.current) {
       domainFromPerson.current = false;
       return;
     }
-    const target = people.findIndex((person) => lifeStart(person) <= domain[1] && lifeEnd(person) >= domain[0]);
+    const target = rowsRef.current.findIndex((info) => info.start <= domain[1] && info.end >= domain[0]);
     if (target < 0) return;
     setFirstRow((current) => {
       if (target >= current && target < current + rowCount) return current;
       const next = Math.min(maxFirst, Math.max(0, target - Math.floor(rowCount / 3)));
       return next === current ? current : next;
     });
-  }, [domain, people, maxFirst]);
+  }, [domain, rows, maxFirst, rowCount]);
 
   useEffect(() => {
     setFirstRow((current) => Math.max(0, Math.min(current, maxFirst)));
@@ -180,22 +328,21 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
 
   /* ---------------- 主图：拖动平移、滚轮/双指缩放、点击选中 ---------------- */
 
-  function onWheelNative(event: WheelEvent): void {
-    const node = svgRef.current;
-    if (!node) return;
-    event.preventDefault();
-    const rect = node.getBoundingClientRect();
-    const px = ((event.clientX - rect.left) / rect.width) * width;
-    zoomAt(event.deltaY > 0 ? 1.18 : 0.85, yearAt(px));
-  }
-
+  /* 滚轮按指针位置缩放；监听只在宽度变化时重挂，滚轮事件同样合并到每帧一次提交 */
   useEffect(() => {
     const node = svgRef.current;
     if (!node) return;
-    const handler = onWheelNative;
+    const handler = (event: WheelEvent): void => {
+      event.preventDefault();
+      const rect = node.getBoundingClientRect();
+      const px = ((event.clientX - rect.left) / rect.width) * width;
+      const [a, b] = domainRef.current;
+      const anchorYear = a + ((px - LEFT) / plotW) * (b - a);
+      queueDomain(zoomedDomain(event.deltaY > 0 ? 1.18 : 0.85, anchorYear, domainRef.current));
+    };
     node.addEventListener("wheel", handler, { passive: false });
     return () => node.removeEventListener("wheel", handler);
-  });
+  }, [width, plotW, queueDomain]);
 
   /* 移动端：单指留给页面滚动，双指才拖动/缩放（触屏手势不抢占竖向滑动） */
   function onPointerDown(event: ReactPointerEvent<SVGSVGElement>): void {
@@ -206,7 +353,7 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
         mode: isTouch ? "tap" : "pan",
         startX: event.clientX,
         startY: event.clientY,
-        startDomain: domain,
+        startDomain: domainRef.current,
         startDist: 0,
         centerX: event.clientX,
         moved: false,
@@ -218,7 +365,7 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
         mode: "pinch",
         startX: event.clientX,
         startY: event.clientY,
-        startDomain: domain,
+        startDomain: domainRef.current,
         startDist: Math.max(1, Math.abs(p1.x - p2.x)),
         centerX: (p1.x + p2.x) / 2,
         moved: false,
@@ -244,7 +391,7 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
       if (!current.moved) return;
       const span = current.startDomain[1] - current.startDomain[0];
       const shift = (-dx / plotW) * span;
-      setDomain(clampDomain(current.startDomain[0] + shift, current.startDomain[1] + shift));
+      queueDomain(clampDomain(current.startDomain[0] + shift, current.startDomain[1] + shift));
     } else if (current.mode === "pinch" && pointers.current.size === 2) {
       current.moved = true;
       const [p1, p2] = [...pointers.current.values()];
@@ -258,11 +405,12 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
       const newSpan = Math.min(DATA_SPAN, Math.max(MIN_SPAN, startSpan * (current.startDist / dist)));
       const centerPx = toPx((p1.x + p2.x) / 2);
       const start = anchorYear - ((centerPx - LEFT) / plotW) * newSpan;
-      setDomain(clampDomain(start, start + newSpan));
+      queueDomain(clampDomain(start, start + newSpan));
     }
   }
 
   function finishPointer(event: ReactPointerEvent<SVGSVGElement>, allowSelect: boolean): void {
+    flushNow();
     const current = gesture.current;
     pointers.current.delete(event.pointerId);
     if (pointers.current.size > 0) return;
@@ -323,13 +471,16 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
     if (!drag || maxFirst <= 0 || railTrackH <= 0) return;
     const perRow = railTrackH / maxFirst;
     const row = clampRow(drag.startRow + (event.clientY - drag.startY) / perRow);
-    if (row === safeFirst) return;
-    setFirstRow(row);
-    focusPersonAt(row);
+    // 与「上一次已请求的行」比较（同一帧内可能连续移动多次），而不是与尚未提交的 safeFirst 比较
+    const last = pendingRowRef.current ?? safeFirstRef.current;
+    if (row === last) return;
+    pendingRowRef.current = row;
+    scheduleFrame();
   }
 
   function onRailUp(event: ReactPointerEvent<HTMLDivElement>): void {
     railDrag.current = null;
+    flushNow();
     railDragging.current = false;
     event.currentTarget.releasePointerCapture?.(event.pointerId);
   }
@@ -360,17 +511,18 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
     const target = event.target as HTMLElement;
     const grip = target.dataset.grip;
     if (grip === "left" || grip === "right") {
-      scrubDrag.current = { mode: grip, startX: event.clientX, startDomain: domain };
+      scrubDrag.current = { mode: grip, startX: event.clientX, startDomain: domainRef.current };
       return;
     }
     if (target.dataset.window === "1") {
-      scrubDrag.current = { mode: "pan", startX: event.clientX, startDomain: domain };
+      scrubDrag.current = { mode: "pan", startX: event.clientX, startDomain: domainRef.current };
       return;
     }
-    const span = domain[1] - domain[0];
+    const [a, b] = domainRef.current;
+    const span = b - a;
     const year = scrubYearAt(event.clientX, node);
     const next = clampDomain(year - span / 2, year + span / 2);
-    setDomain(next);
+    applyDomainNow(next);
     scrubDrag.current = { mode: "pan", startX: event.clientX, startDomain: next };
   }
 
@@ -383,33 +535,35 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
     const [start, end] = drag.startDomain;
     if (drag.mode === "pan") {
       const shift = dx * perPx;
-      setDomain(clampDomain(start + shift, end + shift));
+      queueDomain(clampDomain(start + shift, end + shift));
       return;
     }
     if (drag.mode === "left") {
       const next = Math.min(Math.max(DATA_MIN, start + dx * perPx), end - MIN_SPAN);
-      setDomain(clampDomain(next, end));
+      queueDomain(clampDomain(next, end));
       return;
     }
     const next = Math.max(Math.min(DATA_MAX, end + dx * perPx), start + MIN_SPAN);
-    setDomain(clampDomain(start, next));
+    queueDomain(clampDomain(start, next));
   }
 
   function onScrubUp(event: ReactPointerEvent<HTMLDivElement>): void {
     scrubDrag.current = null;
+    flushNow();
     event.currentTarget.releasePointerCapture?.(event.pointerId);
   }
 
   function onScrubKey(event: React.KeyboardEvent<HTMLDivElement>): void {
-    const span = domain[1] - domain[0];
+    const [a, b] = domainRef.current;
+    const span = b - a;
     const step = span * 0.12;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       const shift = event.key === "ArrowLeft" ? -step : step;
-      setDomain(clampDomain(domain[0] + shift, domain[1] + shift));
+      applyDomainNow(clampDomain(a + shift, b + shift));
     } else if (event.key === "Home") {
       event.preventDefault();
-      setDomain(clampDomain(fit[0], fit[1]));
+      applyDomainNow(clampDomain(FIT[0], FIT[1]));
     }
   }
 
@@ -441,9 +595,9 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
   /** 底部滑块里的活跃人数曲线：一眼看出哪个时代人物密集 */
   const density = useMemo(() => {
     const counts = new Array<number>(SCRUB_BUCKETS).fill(0);
-    for (const person of people) {
-      const from = Math.max(0, Math.floor(((lifeStart(person) - DATA_MIN) / DATA_SPAN) * SCRUB_BUCKETS));
-      const to = Math.min(SCRUB_BUCKETS - 1, Math.floor(((lifeEnd(person) - DATA_MIN) / DATA_SPAN) * SCRUB_BUCKETS));
+    for (const info of rows) {
+      const from = Math.max(0, Math.floor(((info.start - DATA_MIN) / DATA_SPAN) * SCRUB_BUCKETS));
+      const to = Math.min(SCRUB_BUCKETS - 1, Math.floor(((info.end - DATA_MIN) / DATA_SPAN) * SCRUB_BUCKETS));
       for (let i = from; i <= to; i++) counts[i] += 1;
     }
     const peak = Math.max(1, ...counts);
@@ -457,7 +611,26 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
       line: points.join(" "),
       area: `${points.join(" ")} L${scrubW},${SCRUB_H} L0,${SCRUB_H} Z`,
     };
-  }, [people, scrubW]);
+  }, [rows, scrubW]);
+
+  /** 底部滑块里的时期底色带：只随宽度重算 */
+  const scrubPeriods = useMemo(
+    () =>
+      site.periods.flatMap((period) => {
+        const a = Math.max(period.start, DATA_MIN);
+        const b = Math.min(period.end, DATA_MAX);
+        if (b <= a) return [];
+        return [
+          {
+            id: period.id,
+            color: period.color,
+            left: ((a - DATA_MIN) / DATA_SPAN) * scrubW,
+            width: ((b - a) / DATA_SPAN) * scrubW,
+          },
+        ];
+      }),
+    [scrubW],
+  );
 
   // 刻度步长按可用宽度挑：让相邻年份标签至少间隔约 88px
   const scrubStep = (() => {
@@ -487,16 +660,24 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
           </span>
         </div>
         <div className="chart-buttons">
-          <button type="button" onClick={() => zoomAt(0.8, (domain[0] + domain[1]) / 2)} aria-label="放大时间轴">
+          <button
+            type="button"
+            onClick={() => zoomAt(0.8, (domainRef.current[0] + domainRef.current[1]) / 2)}
+            aria-label="放大时间轴"
+          >
             ＋
           </button>
-          <button type="button" onClick={() => zoomAt(1.25, (domain[0] + domain[1]) / 2)} aria-label="缩小时间轴">
+          <button
+            type="button"
+            onClick={() => zoomAt(1.25, (domainRef.current[0] + domainRef.current[1]) / 2)}
+            aria-label="缩小时间轴"
+          >
             －
           </button>
-          <button type="button" onClick={() => setDomain(clampDomain(fit[0], fit[1]))}>
+          <button type="button" onClick={() => applyDomainNow(clampDomain(FIT[0], FIT[1]))}>
             复位
           </button>
-          <button type="button" onClick={() => setDomain([DATA_MIN, DATA_MAX])}>
+          <button type="button" onClick={() => applyDomainNow([DATA_MIN, DATA_MAX])}>
             全史
           </button>
         </div>
@@ -515,6 +696,7 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerCancel}
+          onDragStart={(event) => event.preventDefault()}
           style={{ touchAction: "pan-y" }}
         >
           <defs>
@@ -548,25 +730,20 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
             </g>
           ))}
 
-          {shownRows.map((person, offset) => {
+          {shownRows.map((row, offset) => {
             const index = safeFirst + offset;
+            const { person, period } = row;
             const cy = TOP + offset * ROW_H + ROW_H / 2;
-            const from = lifeStart(person);
-            const to = lifeEnd(person);
-            const period = periodForYear(from);
             const isSelected = selected === person.slug;
             const dim = selected !== null && !isSelected ? 0.4 : 1;
-            const x0 = x(from);
-            const x1 = Math.max(x0 + 2, x(to));
+            const x0 = x(row.start);
+            const x1 = Math.max(x0 + 2, x(row.end));
             const visibleStart = Math.max(x0, LEFT);
             const visibleEnd = Math.min(x1, plotRight);
-            const nameW = textWidth(person.name, 13, 7.2);
-            const yearsW = textWidth(person.yearsDisplay, 9, 5.4);
-            const blockW = nameW + LABEL_GAP + yearsW;
             let anchor: "start" | "end" = "start";
             let labelX = visibleStart + LABEL_GAP;
-            if (labelX + blockW > plotRight - 4) {
-              if (visibleEnd - LABEL_GAP - blockW >= LEFT + 2) {
+            if (labelX + row.labelWidth > plotRight - 4) {
+              if (visibleEnd - LABEL_GAP - row.labelWidth >= LEFT + 2) {
                 anchor = "end";
                 labelX = visibleEnd - LABEL_GAP;
               } else {
@@ -590,18 +767,17 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
                     strokeDasharray={person.death ? undefined : PENDING_DASH}
                     opacity={LIFE_BAR_OPACITY}
                   />
-                  {person.works.map((work, j) => {
-                    if (work.sortYear === null || work.sortYear < domain[0] || work.sortYear > domain[1]) return null;
-                    const representative = Boolean(work.representative);
+                  {row.works.map((work) => {
+                    if (work.year < domain[0] || work.year > domain[1]) return null;
                     return (
                       <WorkDot
-                        key={`${work.title}-${j}`}
-                        cx={x(work.sortYear)}
+                        key={work.key}
+                        cx={x(work.year)}
                         cy={cy}
                         r={2.75}
-                        representative={representative}
+                        representative={work.representative}
                         color={period?.color}
-                        title={`${work.year} 《${work.title}》${representative ? "代表著作" : ""}`}
+                        title={work.title}
                       />
                     );
                   })}
@@ -642,6 +818,7 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
           onPointerMove={onRailMove}
           onPointerUp={onRailUp}
           onPointerCancel={onRailUp}
+          onDragStart={(event) => event.preventDefault()}
           onKeyDown={onRailKey}
         >
           <div className="tl-rail-thumb" style={{ height: railThumbH, transform: `translateY(${railThumbTop}px)` }} />
@@ -656,17 +833,21 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
           onPointerMove={onScrubMove}
           onPointerUp={onScrubUp}
           onPointerCancel={onScrubUp}
+          onDragStart={(event) => event.preventDefault()}
         >
           <div className="tl-scrub-mini-wrap">
             <svg className="tl-scrub-mini" width={scrubW} height={SCRUB_H} viewBox={`0 0 ${scrubW} ${SCRUB_H}`} aria-hidden="true">
-              {site.periods.map((period) => {
-                const a = Math.max(period.start, DATA_MIN);
-                const b = Math.min(period.end, DATA_MAX);
-                if (b <= a) return null;
-                const left = ((a - DATA_MIN) / DATA_SPAN) * scrubW;
-                const w = ((b - a) / DATA_SPAN) * scrubW;
-                return <rect key={period.id} x={left} y={0} width={w} height={SCRUB_H} fill={period.color} opacity={0.07} />;
-              })}
+              {scrubPeriods.map((period) => (
+                <rect
+                  key={period.id}
+                  x={period.left}
+                  y={0}
+                  width={period.width}
+                  height={SCRUB_H}
+                  fill={period.color}
+                  opacity={0.07}
+                />
+              ))}
               <path d={density.area} className="tl-scrub-area" />
               <path d={density.line} className="tl-scrub-line" />
             </svg>
@@ -697,15 +878,7 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
         </div>
       </div>
 
-      <TimelineLegend
-        items={[
-          { kind: "line", label: "生平跨度（待考为虚线）" },
-          { kind: "dot", label: "著作" },
-          { kind: "dot", label: "代表著作", solid: true },
-          { kind: "marker", label: "学术锚点" },
-          { kind: "band", label: "底色为时期带" },
-        ]}
-      />
+      <TimelineLegend items={LEGEND_ITEMS} />
     </div>
   );
 }

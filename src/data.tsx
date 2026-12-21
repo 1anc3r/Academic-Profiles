@@ -1,18 +1,89 @@
 import { Fragment, type JSX } from "react";
-import raw from "./generated/site.json";
-import type { ExternalRelation, Group, Period, Person, RelationKey, RelationType, RepresentativeWork, Site } from "./types";
+import raw from "./generated/index.json";
+import type {
+  Edge,
+  ExternalRelation,
+  Group,
+  Period,
+  Person,
+  PersonBase,
+  PersonDetails,
+  PersonIndex,
+  RelationKey,
+  RelationType,
+  RepresentativeWork,
+  SiteIndex,
+} from "./types";
 
-export const site = raw as unknown as Site;
+/* 首屏只同步加载轻量索引（index.json）；人物正文 details.json 是独立 chunk，见 loadDetails()。 */
+export const site = raw as unknown as SiteIndex;
 
-export const personBySlug = new Map(site.people.map((p) => [p.slug, p]));
+export const personBySlug = new Map<string, PersonIndex>(site.people.map((p) => [p.slug, p]));
 export const periodById = new Map(site.periods.map((p) => [p.id, p]));
 export const groupById = new Map(site.groups.map((g) => [g.id, g]));
+export const peopleByBirth: PersonIndex[] = [...site.people].sort(
+  (a, b) => (a.birth ?? 9999) - (b.birth ?? 9999),
+);
+const indexBySlug = new Map(peopleByBirth.map((p, i) => [p.slug, i]));
 
-export function groupOf(person: Person): Group | undefined {
+/** 人物 × 流派 / 时期 计数（首页与筛选栏共用，模块加载时算一次）。 */
+export const personCountByGroup = new Map<string, number>();
+export const personCountByPeriod = new Map<string, number>();
+for (const p of site.people) {
+  personCountByGroup.set(p.group, (personCountByGroup.get(p.group) ?? 0) + 1);
+  if (p.periodId) personCountByPeriod.set(p.periodId, (personCountByPeriod.get(p.periodId) ?? 0) + 1);
+}
+export const totalWorkCount = site.people.reduce((n, p) => n + p.workCount, 0);
+
+/* ───────────────────────────── 人物正文懒加载 ───────────────────────────── */
+
+export type DetailsMap = Record<string, PersonDetails>;
+
+let detailsPromise: Promise<DetailsMap> | null = null;
+let detailsState: DetailsMap | null = null;
+
+/**
+ * 加载人物正文 chunk（约 3.9 MB，独立分包）。首次调用发起请求，之后复用同一个 Promise/结果。
+ * 失败会清空缓存以便重试。
+ */
+export function loadDetails(): Promise<DetailsMap> {
+  if (!detailsPromise) {
+    detailsPromise = import("./generated/details.json")
+      .then((mod) => {
+        detailsState = (mod.default ?? mod) as unknown as DetailsMap;
+        return detailsState;
+      })
+      .catch((error) => {
+        detailsPromise = null;
+        throw error;
+      });
+  }
+  return detailsPromise;
+}
+
+/** 已加载完成的正文（未加载时为 null）。 */
+export function getLoadedDetails(): DetailsMap | null {
+  return detailsState;
+}
+
+/** 轻量索引人物 + 正文 → 完整档案；正文未加载或缺少该人物时返回 null。 */
+export function hydratePerson(person: PersonIndex, details: DetailsMap | null | undefined): Person | null {
+  const extra = details?.[person.slug];
+  return extra ? { ...person, ...extra } : null;
+}
+
+/** 批量合并索引与正文（保持传入顺序，缺失正文的人物被跳过）。 */
+export function hydratePeople(people: readonly PersonIndex[], details: DetailsMap): Person[] {
+  return people.map((person) => hydratePerson(person, details)).filter((p): p is Person => Boolean(p));
+}
+
+/* ───────────────────────────── 基础查询 ───────────────────────────── */
+
+export function groupOf(person: PersonBase): Group | undefined {
   return groupById.get(person.group);
 }
 
-export function periodOf(person: Person): Period | undefined {
+export function periodOf(person: PersonBase): Period | undefined {
   return person.periodId ? periodById.get(person.periodId) : undefined;
 }
 
@@ -42,7 +113,86 @@ export const relationKeys: RelationKey[] = [
   "competitions",
 ];
 
-export function yearRange(person: Person): [number, number] {
+/* ───────────────────────────── 关系口径（唯一真源，与 scripts/lib/content.mjs 对齐） ─────────────────────────────
+   1. 关系记录（Raw record）：带类型的原始边（type|source|target 去重），共 stats.relationRecords 条。
+   2. 关系 / 组关系（Relation）：库内唯一人物对（无向）。同一对人物无论有几条带类型记录，只计 1 组关系。
+      stats.relations、关系网「组关系」、节点/卡片上的 relationCount 全部使用这一口径。
+   3. 一对人物有多条记录时，按 A 档案里的「渊源 B」/ B 档案里的「影响 A」是同一条关系的原则，
+      取优先级最高的一条（origin > influence > collaboration > competition，同级保留先出现者）。
+      关系网默认边、人物关系树、右侧关系分栏、对照表「学术脉络」均由 mergePairEdges 的同一结果派生。
+   4. 库外人物不建边、不计入库内关系数，始终单独以「库外」标注。 */
+
+export const relationTypeOrder: RelationType[] = ["origin", "influence", "collaboration", "competition"];
+const relationTypeRank: Record<RelationType, number> = { origin: 0, influence: 1, collaboration: 2, competition: 3 };
+
+/** 无向人物对键：与构建脚本 stats.relations 的计算方式一致。 */
+export function relationPairKey(source: string, target: string): string {
+  return source < target ? `${source}|${target}` : `${target}|${source}`;
+}
+
+/** 同一对人物只保留一条代表记录（优先级 origin > influence > collaboration > competition）。 */
+export function mergePairEdges(edges: readonly Edge[]): Edge[] {
+  const kept = new Map<string, Edge>();
+  for (const edge of edges) {
+    const key = relationPairKey(edge.source, edge.target);
+    const prev = kept.get(key);
+    if (!prev || relationTypeRank[edge.type] < relationTypeRank[prev.type]) kept.set(key, edge);
+  }
+  return [...kept.values()];
+}
+
+/** 把一条代表记录映射到某位当事人（slug）视角下的关系分栏。 */
+export function relationKeyFor(edge: Edge, slug: string): RelationKey {
+  if (edge.type === "collaboration") return "collaborations";
+  if (edge.type === "competition") return "competitions";
+  if (edge.type === "origin") return edge.target === slug ? "origins" : "influences";
+  return edge.source === slug ? "influences" : "origins";
+}
+
+export interface RelationLink {
+  slug: string;
+  note: string;
+  type: RelationType;
+}
+
+export type RelationsByKey = Record<RelationKey, RelationLink[]>;
+
+function emptyRelations(): RelationsByKey {
+  return { origins: [], influences: [], collaborations: [], competitions: [] };
+}
+
+/* 预计算索引：每个关系查询 O(1)，不再全表扫描 site.edges。 */
+const relationIndex = new Map<string, RelationsByKey>();
+const neighbourIndex = new Map<string, Set<string>>();
+for (const p of site.people) {
+  relationIndex.set(p.slug, emptyRelations());
+  neighbourIndex.set(p.slug, new Set());
+}
+
+const mergedPairs = mergePairEdges(site.edges);
+for (const edge of mergedPairs) {
+  for (const slug of [edge.source, edge.target]) {
+    const entry = relationIndex.get(slug);
+    const neighbours = neighbourIndex.get(slug);
+    if (!entry || !neighbours) continue;
+    const other = slug === edge.source ? edge.target : edge.source;
+    neighbours.add(other);
+    entry[relationKeyFor(edge, slug)].push({ slug: other, note: edge.note ?? "", type: edge.type });
+  }
+}
+
+const EMPTY_RELATIONS: RelationsByKey = emptyRelations();
+const EMPTY_NEIGHBOURS: Set<string> = new Set();
+
+/** 某人的关系（按分栏、跨类型去重、O(1)）。返回的数组为共享只读缓存，请勿原地修改。 */
+export function relationsOf(slug: string): RelationsByKey {
+  return relationIndex.get(slug) ?? EMPTY_RELATIONS;
+}
+
+/** 已合并的库内人物对（409 组）——关系网、对照、测试共用。 */
+export const relationPairs: readonly Edge[] = mergedPairs;
+
+export function yearRange(person: PersonBase): [number, number] {
   return [person.birth ?? 0, person.death ?? site.stats.yearMax];
 }
 
@@ -65,43 +215,23 @@ export function representativeTitles(person: Person): string[] {
   return person.representative.map((rep) => `《${rep.title}》`);
 }
 
-export function relationsOf(slug: string): Record<RelationKey, Array<{ slug: string; note: string; type: RelationType }>> {
-  const out: Record<RelationKey, Array<{ slug: string; note: string; type: RelationType }>> = {
-    origins: [],
-    influences: [],
-    collaborations: [],
-    competitions: [],
-  };
-  const seen = new Set<string>();
-  for (const edge of site.edges) {
-    if (edge.source !== slug && edge.target !== slug) continue;
-    let key: RelationKey;
-    if (edge.type === "collaboration") key = "collaborations";
-    else if (edge.type === "competition") key = "competitions";
-    else if (edge.type === "origin") key = edge.target === slug ? "origins" : "influences";
-    else key = edge.source === slug ? "influences" : "origins";
-    const other = edge.source === slug ? edge.target : edge.source;
-    const dedupe = `${key}|${other}`;
-    if (seen.has(dedupe)) continue;
-    seen.add(dedupe);
-    out[key].push({ slug: other, note: edge.note ?? "", type: edge.type });
+export function relationNames(person: Pick<PersonIndex, "slug">, key: RelationKey): PersonIndex[] {
+  const out: PersonIndex[] = [];
+  for (const r of relationsOf(person.slug)[key]) {
+    const other = personBySlug.get(r.slug);
+    if (other) out.push(other);
   }
   return out;
 }
 
-export function relationNames(person: Person, key: RelationKey): Person[] {
-  return relationsOf(person.slug)[key]
-    .map((r) => personBySlug.get(r.slug))
-    .filter((p): p is Person => Boolean(p));
-}
-
-/** 库外关联：正文里出现、但本库没有对应人物档案，因此不建边。 */
+/** 库外关联：正文里出现、但本库没有对应人物档案，因此不建边。需要已加载的人物正文。 */
 export function externalRelationsOf(person: Person, key: RelationKey): ExternalRelation[] {
   return person.externalRelations?.[key] ?? [];
 }
 
-export function externalRelationCount(person: Person): number {
-  return relationKeys.reduce((n, key) => n + externalRelationsOf(person, key).length, 0);
+/** 库外关联条数：构建期已汇总进索引，O(1) 且无需加载正文。 */
+export function externalRelationCount(person: Pick<PersonIndex, "externalCount">): number {
+  return person.externalCount ?? 0;
 }
 
 /**
@@ -122,7 +252,7 @@ export function relationSummaryText(person: Person): string {
 
 /**
  * 关系概览：库内人物名链到各自档案；库外人物标「库外」并跳转必应检索。
- * 每组关系各占一行。
+ * 每组关系各占一行。库内每人只出现一次（按代表关系归类）。
  */
 export function relationSummary(person: Person): JSX.Element {
   const groups = relationKeys
@@ -170,15 +300,12 @@ export function relationSummary(person: Person): JSX.Element {
   );
 }
 
-export function personIndex(person: Person): number {
-  return site.people.findIndex((p) => p.slug === person.slug);
+/** 人物在按生年排序列表中的下标（O(1)）。 */
+export function personIndex(person: Pick<PersonIndex, "slug">): number {
+  return indexBySlug.get(person.slug) ?? -1;
 }
 
+/** 库内唯一关联人物集合（O(1) 预计算缓存）。返回共享只读 Set，请勿修改。 */
 export function neighbours(slug: string): Set<string> {
-  const set = new Set<string>();
-  for (const e of site.edges) {
-    if (e.source === slug) set.add(e.target);
-    if (e.target === slug) set.add(e.source);
-  }
-  return set;
+  return neighbourIndex.get(slug) ?? EMPTY_NEIGHBOURS;
 }

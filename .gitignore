@@ -6,3 +6,7 @@ src/generated/
 
 # 本地截图存档（未在文档中引用，体积大）
 shots/
+
+# 基准 / 截图脚本的临时工作目录
+benchmarks/.work/
+.tmp-*/

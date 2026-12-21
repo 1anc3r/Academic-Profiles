@@ -3,27 +3,26 @@ import type { JSX } from "react";
 import { ForceGraph } from "../components/ForceGraph";
 import { FilterBar } from "../components/FilterBar";
 import { PeopleSearch } from "../components/PeopleSearch";
-import { externalRelationCount, externalRelationsOf, groupOf, personBySlug, periodOf, relationMeta, relationsOf, site } from "../data";
+import {
+  externalRelationCount,
+  externalRelationsOf,
+  groupOf,
+  hydratePerson,
+  hydratePeople,
+  mergePairEdges,
+  peopleByBirth,
+  personBySlug,
+  periodOf,
+  relationMeta,
+  relationsOf,
+  site,
+  type DetailsMap,
+} from "../data";
 import { href } from "../lib/router";
 import { personMatches } from "../lib/search";
-import type { Edge, RelationType } from "../types";
+import type { RelationType } from "../types";
 
 const RELATION_TYPES: RelationType[] = ["origin", "influence", "collaboration", "competition"];
-
-/* 同一对人物只画一条边：A 档案里的「渊源 B」与 B 档案里的「影响 A」是同一条关系，
-   同两人也可能同时出现在合作与竞争里。合并时按这个顺序取优先级最高的一条。 */
-const EDGE_ORDER: RelationType[] = ["origin", "influence", "collaboration", "competition"];
-
-function mergePairs(list: Edge[]): Edge[] {
-  const kept = new Map<string, Edge>();
-  for (const edge of list) {
-    /* 无向键：正反方向视为同一对人物 */
-    const key = edge.source < edge.target ? `${edge.source}|${edge.target}` : `${edge.target}|${edge.source}`;
-    const prev = kept.get(key);
-    if (!prev || EDGE_ORDER.indexOf(edge.type) < EDGE_ORDER.indexOf(prev.type)) kept.set(key, edge);
-  }
-  return [...kept.values()];
-}
 
 const TYPE_META: Record<RelationType, { label: string; color: string; legend: string }> = {
   origin: { label: "渊源", color: "#7a6a4f", legend: "师承、思想来源，单向箭头指向前辈" },
@@ -36,7 +35,7 @@ function norm(value: string): string {
   return value.toLowerCase().replace(/\s+/g, "");
 }
 
-export function RelationsPage(): JSX.Element {
+export function RelationsPage({ details }: { details: DetailsMap }): JSX.Element {
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<string | null>(null);
   const [period, setPeriod] = useState<string | null>(null);
@@ -49,19 +48,28 @@ export function RelationsPage(): JSX.Element {
   /* 搜索不再过滤节点，只用于定位人物；节点集合只受流派/时期筛选影响 */
   const people = useMemo(
     () =>
-      [...site.people]
-        .sort((a, b) => (a.birth ?? 9999) - (b.birth ?? 9999))
-        .filter((p) => (!group || p.group === group) && (!period || p.periodId === period)),
-    [group, period],
+      hydratePeople(
+        peopleByBirth.filter((p) => (!group || p.group === group) && (!period || p.periodId === period)),
+        details,
+      ),
+    [group, period, details],
   );
 
   const slugs = useMemo(() => new Set(people.map((p) => p.slug)), [people]);
   /* 当前筛选范围内（不看类型开关）的边，用于关系类型 chip 的计数 */
   const scopedEdges = useMemo(() => site.edges.filter((e) => slugs.has(e.source) && slugs.has(e.target)), [slugs]);
-  const mergedScoped = useMemo(() => mergePairs(scopedEdges), [scopedEdges]);
+  const mergedScoped = useMemo(() => mergePairEdges(scopedEdges), [scopedEdges]);
   /* 先按类型开关过滤再合并：关掉「影响」后，同一对人物可由「渊源」顶上 */
-  const edges = useMemo(() => mergePairs(scopedEdges.filter((e) => types.has(e.type))), [scopedEdges, types]);
+  const edges = useMemo(
+    () => mergePairEdges(scopedEdges.filter((e) => types.has(e.type))),
+    [scopedEdges, types],
+  );
   const pairCount = edges.length;
+  const typeCounts = useMemo(() => {
+    const counts: Record<RelationType, number> = { origin: 0, influence: 0, collaboration: 0, competition: 0 };
+    for (const e of mergedScoped) counts[e.type] += 1;
+    return counts;
+  }, [mergedScoped]);
 
   useEffect(() => {
     if (selected && !slugs.has(selected)) setSelected(null);
@@ -98,10 +106,11 @@ export function RelationsPage(): JSX.Element {
     setSelected(null);
   };
 
-  const person = selected ? personBySlug.get(selected) : undefined;
+  const personIndex = selected ? personBySlug.get(selected) : undefined;
+  const person = personIndex ? hydratePerson(personIndex, details) : undefined;
   const groupInfo = person ? groupOf(person) : undefined;
   const periodInfo = person ? periodOf(person) : undefined;
-  const typeCount = (t: RelationType) => mergedScoped.filter((e) => e.type === t).length;
+  const personRelations = person ? relationsOf(person.slug) : null;
 
   return (
     <div className="relations-page">
@@ -151,7 +160,7 @@ export function RelationsPage(): JSX.Element {
             >
               <span className="legend-swatch" style={{ background: meta.color }} aria-hidden="true" />
               {meta.label}
-              <span className="chip-count">{typeCount(t)}</span>
+              <span className="chip-count">{typeCounts[t]}</span>
             </button>
           );
         })}
@@ -191,8 +200,8 @@ export function RelationsPage(): JSX.Element {
                 </button>
               </div>
 
-              {(["origins", "influences", "collaborations", "competitions"] as const).map((key) => {
-                const list = relationsOf(person.slug)[key];
+              {personRelations && (["origins", "influences", "collaborations", "competitions"] as const).map((key) => {
+                const list = personRelations[key];
                 const external = externalRelationsOf(person, key);
                 if (list.length === 0 && external.length === 0) return null;
                 const meta = relationMeta[key];
@@ -200,7 +209,8 @@ export function RelationsPage(): JSX.Element {
                   <details key={key} className="panel-details" open>
                     <summary>
                       <span className="legend-swatch" style={{ background: meta.color }} aria-hidden="true" />
-                      {meta.label}（{list.length + external.length}）
+                      {meta.label}（{list.length}
+                      {external.length ? ` + 库外 ${external.length}` : ""}）
                     </summary>
                     <ul className="relation-list">
                       {list.map((rel) => {
@@ -259,7 +269,7 @@ export function RelationsPage(): JSX.Element {
                 ))}
               </ul>
               <p className="panel-foot">
-                当前显示 {people.length} 人 · {pairCount} 组关系。同一对人物只画一条边，按渊源、影响、合作、竞争的顺序取其一。
+                当前显示 {people.length} 人 · {pairCount} 组关系。同一对人物只画一条边，按渊源、影响、合作、竞争的顺序取其一；卡片、关系树、关系网关系数均为同一口径，库外人物不计入。
                 标「库外」的人物不在本库，点击跳转必应搜索，不画连线。
                 点左侧任一节点，查看此人的关系分栏。
               </p>

@@ -31,7 +31,14 @@ function Group({ person, kind }: { person: Person; kind: RelationKey }): JSX.Ele
         style={{ "--rt-color": meta.color } as CSSProperties}
       >
         <span className="rt-title">{meta.short}</span>
-        <span className="rt-count">{relations.length + external.length}</span>
+        <span className="rt-count" title="库内关系数（唯一关联人物）">
+          {relations.length}
+        </span>
+        {external.length > 0 && (
+          <span className="rt-count rt-count-ext" title="库外人物不计入库内关系数">
+            库外 {external.length}
+          </span>
+        )}
         <span className="rt-chevron" aria-hidden="true">
           {open ? "−" : "+"}
         </span>
@@ -104,7 +111,7 @@ export function RelationTree({ person }: { person: Person }): JSX.Element {
         </div>
       </div>
       <p className="rt-hint">
-        渊源在上、影响在下、合作在左、竞争在右；点分组可展开，库内人名跳到对应档案。标「库外」的人物不在本库，点击跳转必应搜索，不画关系线、不计入库内关系。
+        渊源在上、影响在下、合作在左、竞争在右；点分组可展开，库内人名跳到对应档案。同一对人物只归入优先级最高的一组关系，各组库内人数之和即上方「库内 N 人」。标「库外」的人物不在本库，点击跳转必应搜索，不画关系线、不计入库内关系。
       </p>
     </section>
   );

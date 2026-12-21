@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { JSX } from "react";
-import { site } from "../data";
-import { formatNumber } from "../data";
+import { formatNumber, peopleByBirth, personCountByGroup, personCountByPeriod, site } from "../data";
 import { FilterBar } from "../components/FilterBar";
 import { PersonCard } from "../components/PersonCard";
 
@@ -31,24 +30,15 @@ export function HomePage(): JSX.Element {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
-  const periodCounts = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const p of site.people) {
-      if (p.periodId) map.set(p.periodId, (map.get(p.periodId) ?? 0) + 1);
-    }
-    return map;
-  }, []);
-
-  const groupCounts = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const p of site.people) map.set(p.group, (map.get(p.group) ?? 0) + 1);
-    return map;
-  }, []);
-
-  const periods = site.periods.filter((p) => (periodCounts.get(p.id) ?? 0) > 0);
-  const people = [...site.people]
-    .sort((a, b) => (a.birth ?? 9999) - (b.birth ?? 9999))
-    .filter((p) => (!group || p.group === group) && (!period || p.periodId === period));
+  const periods = useMemo(
+    () => site.periods.filter((p) => (personCountByPeriod.get(p.id) ?? 0) > 0),
+    [],
+  );
+  const people = useMemo(
+    () =>
+      peopleByBirth.filter((p) => (!group || p.group === group) && (!period || p.periodId === period)),
+    [group, period],
+  );
 
   const stats = site.stats;
 
@@ -75,7 +65,7 @@ export function HomePage(): JSX.Element {
           </div>
           <div className="stat">
             <dt>关系</dt>
-            <dd>{stats.edges}</dd>
+            <dd>{stats.relations}</dd>
           </div>
           <div className="stat">
             <dt>字数</dt>
@@ -99,8 +89,8 @@ export function HomePage(): JSX.Element {
           period={period}
           onGroup={setGroup}
           onPeriod={setPeriod}
-          groupCounts={groupCounts}
-          periodCounts={periodCounts}
+          groupCounts={personCountByGroup}
+          periodCounts={personCountByPeriod}
         />
         {people.length === 0 ? (
           <div className="empty-state">

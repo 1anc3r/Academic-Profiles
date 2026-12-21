@@ -1266,6 +1266,11 @@ code {
   font-variant-numeric: tabular-nums;
 }
 
+.rt-count-ext {
+  padding-left: 7px;
+  border-left: 1px solid var(--line-soft);
+}
+
 .rt-chevron {
   margin-left: auto;
   color: var(--muted);
@@ -1487,6 +1492,8 @@ code {
   max-width: 100%;
   cursor: grab;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
 }
 
 /* 图表舞台：主图 + 叠在左侧的纵向人物滑块 */
@@ -1503,6 +1510,8 @@ code {
   cursor: pointer;
   touch-action: none;
   outline: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .tl-rail:focus-visible {
@@ -1538,6 +1547,8 @@ code {
 .tl-scrub {
   margin: 10px -14px 0;
   padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .tl-scrub-track {
@@ -1548,6 +1559,7 @@ code {
   background: var(--card);
   cursor: pointer;
   touch-action: pan-y;
+  -webkit-user-drag: none;
 }
 
 .tl-scrub-mini-wrap {
@@ -1602,6 +1614,7 @@ code {
   border-radius: 50%;
   background: var(--panel);
   cursor: ew-resize;
+  -webkit-user-drag: none;
 }
 
 .tl-scrub-grip.is-left {
@@ -2922,5 +2935,58 @@ code {
   *::after {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* 人物正文（懒加载 chunk）加载期间的占位；首屏/关于/搜索不经过此状态。 */
+.route-loading {
+  min-height: 46vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--ink-soft, #6b6257);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.route-loading p {
+  margin: 0;
+}
+
+.route-loading-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent, #a1483f);
+  animation: route-loading-pulse 1.1s ease-in-out infinite;
+}
+
+.route-retry {
+  padding: 8px 22px;
+  border: 1px solid var(--accent, #a1483f);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent, #a1483f);
+  font: inherit;
+  cursor: pointer;
+}
+
+.route-retry:hover {
+  background: var(--accent, #a1483f);
+  color: #fff;
+}
+
+@keyframes route-loading-pulse {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
   }
 }
