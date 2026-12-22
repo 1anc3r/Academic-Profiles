@@ -25,10 +25,10 @@ import type { PersonDetails, RelationType } from "../types";
 const RELATION_TYPES: RelationType[] = ["origin", "influence", "collaboration", "competition"];
 
 const TYPE_META: Record<RelationType, { label: string; color: string; legend: string }> = {
-  origin: { label: "渊源", color: "#7a6a4f", legend: "师承、渊源，单向箭头指向被影响者" },
-  influence: { label: "影响", color: "#7a6a4f", legend: "后续影响，单向箭头指向被影响者" },
-  collaboration: { label: "合作", color: "#3e6f96", legend: "同一议程上的并肩合作，双向虚线" },
-  competition: { label: "竞争", color: "#a1483f", legend: "同一问题上的竞争性答案，双向点线" },
+  origin: { label: "渊源", color: "#7a6a4f", legend: "师承、渊源，单向箭头实线" },
+  influence: { label: "影响", color: "#7a6a4f", legend: "传播、影响，单向箭头实线" },
+  collaboration: { label: "合作", color: "#3e6f96", legend: "同一议程上的并肩合作，双向箭头虚线" },
+  competition: { label: "竞争", color: "#a1483f", legend: "同一问题上的竞争性答案，双向箭头点线" },
 };
 
 function norm(value: string): string {
@@ -248,8 +248,7 @@ export function RelationsPage(): JSX.Element {
                   <details key={key} className="panel-details" open>
                     <summary>
                       <span className="legend-swatch" style={{ background: meta.color }} aria-hidden="true" />
-                      {meta.label}（{list.length}
-                      {external.length ? ` + 库外 ${external.length}` : ""}）
+                      {meta.label}（{list.length + external.length}）
                     </summary>
                     <ul className="relation-list">
                       {list.map((rel) => {
@@ -315,7 +314,7 @@ export function RelationsPage(): JSX.Element {
             <div className="panel-idle">
               <p className="panel-idle-title">认识关系网</p>
               <p>
-                每一节点是一位学术人物：节点颜色表示所属流派，节点大小表示其在库内的关系数。点选左侧人名或节点，右侧显示其摘要、学术脉络，并可打开完整档案。
+                每一节点是一位学术人物：节点颜色表示所属流派，节点大小表示其关系数多少。点选左侧人名或节点，右侧显示其摘要、学术脉络，并可打开完整档案。
               </p>
               <h3 className="panel-sub">四种连线</h3>
               <ul className="type-legend">
@@ -330,9 +329,8 @@ export function RelationsPage(): JSX.Element {
                 ))}
               </ul>
               <p className="panel-foot">
-                当前显示 {people.length} 人 · {pairCount} 组关系。同一对人物只画一条边，按渊源、影响、合作、竞争的顺序取其一。
-                「库外」人物不计入，点击跳转必应搜索，不画连线。
-                点左侧任一节点，查看此人的关系分栏。
+                当前显示 {people.length} 人 · {pairCount} 组关系。
+                同一对人物只画一条边，按渊源、影响、合作、竞争的顺序取其一，渊源与影响差异不大，关注渊源更有助于追溯思想传播。「库外」人物不计入关系数，点击跳转必应搜索，不画连线。
               </p>
             </div>
           )}
