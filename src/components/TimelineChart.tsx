@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { JSX, PointerEvent as ReactPointerEvent, RefObject } from "react";
 import { formatYear, periodForYear, site } from "../data";
-import type { Person } from "../types";
+import type { TimelineChartPerson } from "../types";
 import {
   AxisLine,
   AxisTicks,
@@ -74,7 +74,7 @@ interface LifeSpan {
 }
 
 /** 生年：缺失时退回最早的著作年；卒年：缺失时以最晚著作年收尾 */
-function computeSpan(person: Person): LifeSpan {
+function computeSpan(person: TimelineChartPerson): LifeSpan {
   let earliest = Infinity;
   let latest = -Infinity;
   for (const work of person.works) {
@@ -110,7 +110,7 @@ interface DotWork {
 
 /** 人物行渲染模型：区间、时期配色、标签宽度、著作都在 people 变化时一次算好 */
 interface RowModel extends LifeSpan {
-  person: Person;
+  person: TimelineChartPerson;
   period: ReturnType<typeof periodForYear>;
   works: DotWork[];
   labelWidth: number;
@@ -125,7 +125,7 @@ const LEGEND_ITEMS: LegendItem[] = [
 ];
 
 interface Props {
-  people: Person[];
+  people: TimelineChartPerson[];
   selected: string | null;
   onSelect: (slug: string | null) => void;
 }

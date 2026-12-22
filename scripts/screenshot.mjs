@@ -102,14 +102,14 @@ const SHOTS = [
   {
     file: 'person.png',
     route: '/p/herbert-simon',
-    ready: '.person-page .person-head',
+    ready: '.person-page .person-body',
     title: '人物档案（顶部：身份、一句话定位、目录）',
     prepare: async () => {},
   },
   {
     file: 'person-timeline.png',
     route: '/p/herbert-simon',
-    ready: '.person-page .person-head',
+    ready: '.person-page .person-body',
     title: '人物档案（生平年表）',
     prepare: async (p) => {
       await p.scrollToSelector('#sec-timeline', { offset: 84 });
@@ -118,7 +118,7 @@ const SHOTS = [
   {
     file: 'person-works.png',
     route: '/p/herbert-simon',
-    ready: '.person-page .person-head',
+    ready: '.person-page .person-body',
     title: '人物档案（学术著作：著作时间轴与著作表）',
     prepare: async (p) => {
       await p.scrollToSelector('#sec-works', { offset: 84 });
@@ -127,7 +127,7 @@ const SHOTS = [
   {
     file: 'person-relations.png',
     route: '/p/herbert-simon',
-    ready: '.person-page .person-head',
+    ready: '.person-page .person-body',
     title: '人物档案（学术脉络与关系树：渊源、合作展开，竞争、影响折叠）',
     prepare: async (p) => {
       await p.scrollToSelector('#sec-relations', { offset: 84 });
@@ -162,7 +162,7 @@ const SHOTS = [
     prepare: async (p) => {
       await p.scrollToSelector('.timeline-layout', { offset: 82 });
       await p.click('text.tl-name[data-row="2"]');
-      await p.waitFor(`Boolean(document.querySelector('.timeline-panel .panel-person'))`, {
+      await p.waitFor(`Boolean(document.querySelector('.timeline-panel .panel-person .panel-details'))`, {
         label: '时间轴选中态面板',
       });
       await p.sleep(160);
@@ -185,7 +185,7 @@ const SHOTS = [
     prepare: async (p) => {
       await p.type('.people-search input', '西蒙');
       await p.waitFor(
-        `Boolean(document.querySelector('.relations-page .graph-badge') && document.querySelector('.net-panel .panel-person'))`,
+        `Boolean(document.querySelector('.relations-page .graph-badge') && document.querySelector('.net-panel .panel-person') && document.querySelector('.net-panel .rel-external'))`,
         { label: '关系网选中态（西蒙 ego 图）' },
       );
       await p.sleep(200);
@@ -247,7 +247,7 @@ const SHOTS = [
   {
     file: 'person-dark.png',
     route: '/p/herbert-simon',
-    ready: '.person-page .person-head',
+    ready: '.person-page .person-body',
     theme: 'dark',
     title: '深色主题下的人物档案（西蒙）',
     prepare: async () => {},

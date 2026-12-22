@@ -1,7 +1,10 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { buildSite } from "./lib/content.mjs";
 import { syncConfig } from "./lib/config.mjs";
+import { buildSearchPayload } from "./lib/search-index.mjs";
 
 const root = process.cwd();
 
@@ -29,16 +32,20 @@ if (errors.length) {
 
 const outDir = join(root, "src", "generated");
 mkdirSync(outDir, { recursive: true });
-const outFile = join(outDir, "site.json");
-writeFileSync(outFile, JSON.stringify(site, null, 2) + "\n", "utf8");
 
-/* ───────────────────────────── 前端数据拆分（构建期编译索引） ─────────────────────────────
-   site.json 保持全量（工具/测试/校验脚本继续使用，不进入前端 bundle）。
-   前端入口只同步加载 index.json（轻量人物索引，约为全量数据的 1/13）；
-   人物正文 details.json、检索语料 search.json 作为独立 chunk，由前端按需/闲时加载。
-   关系口径的唯一真源仍在 scripts/lib/content.mjs；本文件只做字段拆分与检索索引预编译。 */
+/* ───────────────────────────── 前端数据拆分（构建期编译） ─────────────────────────────
+   以前：index.json（内联）+ details.json（3.9MB，所有非首页路由共用）+ search.json（0.48MB），
+   移动端进入人物档案必须等 details + search 全部下载（约 960KB gzip → 10s+ 白屏）。
+   现在：
+   · src/generated/index.json：轻量索引（约 60KB gzip），随入口内联，首屏/首页/关系网直出；
+   · public/data/p/<slug>.json：每人正文（中位 ~20KB raw / ~5KB gzip），按需加载；
+   · public/data/timeline.json：时间轴图表所需的紧凑著作数据（约 44KB raw / 20KB gzip）；
+   · public/data/search.json：检索语料（约 74KB raw / 27KB gzip），懒加载 + 闲时预取；
+   · src/generated/site.json：全量数据（供工具/校验脚本使用，不进入前端）。
+   关系口径的唯一真源仍在 scripts/lib/content.mjs；本文件只做字段拆分与产物生成。
+   public/data/ 是构建产物但需要提交到仓库（GitHub Pages 直接托管静态 dist，CI 只跑 build）。 */
 
-/** 拆到 details.json 的大字段（人物正文）。 */
+/** 拆到单人正文文件的大字段（人物正文）。 */
 const HEAVY_KEYS = new Set([
   "representative",
   "quote",
@@ -55,16 +62,14 @@ const HEAVY_KEYS = new Set([
   "externalRelations",
 ]);
 
-const norm = (value) => value.toLowerCase().replace(/\s+/g, "");
 const groupById = new Map(site.groups.map((g) => [g.id, g]));
 
 const index = {
   ...site,
   people: [],
+  /* dataVersion 在内容哈希算完后补在末尾。 */
 };
 const details = {};
-const searchEntries = [];
-const searchDocs = [];
 const seenGroups = new Set();
 
 for (const person of site.people) {
@@ -83,92 +88,94 @@ for (const person of site.people) {
     externalCount,
   });
   details[person.slug] = detail;
-
-  /* ── 检索语料与人物检索字段：与 src/lib/search.ts 原运行时构建逻辑逐字段一致，前移到构建期 ── */
-  const pinyinFull = person.pinyin.full ? norm(person.pinyin.full) : "";
-  const pinyinInitials = person.pinyin.initials ? norm(person.pinyin.initials) : "";
-  searchEntries.push({
-    key: `${person.slug}:self`,
-    slug: person.slug,
-    kind: "档案",
-    label: person.oneLiner || `${person.name}的档案`,
-    haystack: norm([person.name, person.en, ...person.aliases, person.oneLiner, group?.name ?? ""].join(" ")),
-    pinyin: norm(person.pinyin.full),
-    initials: norm(person.pinyin.initials),
-    rank: 0,
-  });
-  for (const work of person.works) {
-    searchEntries.push({
-      key: `${person.slug}:work:${work.title}`,
-      slug: person.slug,
-      kind: "著作",
-      label: work.title,
-      haystack: norm(`${work.title} ${work.year}`),
-      pinyin: "",
-      initials: "",
-      rank: 2,
-    });
-  }
-  for (const thought of person.thoughts) {
-    searchEntries.push({
-      key: `${person.slug}:thought:${thought.title}`,
-      slug: person.slug,
-      kind: "思想",
-      label: thought.title,
-      haystack: norm(thought.title),
-      pinyin: "",
-      initials: "",
-      rank: 3,
-    });
-  }
-  if (group && !seenGroups.has(group.id)) {
-    seenGroups.add(group.id);
-    searchEntries.push({
-      key: `${person.slug}:group:${group.id}`,
-      slug: person.slug,
-      kind: "流派",
-      label: group.name,
-      haystack: norm(group.name),
-      pinyin: "",
-      initials: "",
-      rank: 4,
-      target: group.id,
-    });
-  }
-  searchDocs.push([
-    person.slug,
-    {
-      name: norm(person.name),
-      en: norm(person.en),
-      aliases: person.aliases.map(norm),
-      oneLiner: norm(person.oneLiner),
-      pinyinFull,
-      pinyinInitials,
-      works: person.works.map((work) => norm(work.title)),
-      group: group ? norm(group.name) : "",
-    },
-  ]);
+  if (group) seenGroups.add(group.id);
 }
 
-const files = {
-  "index.json": index,
-  "details.json": details,
-  "search.json": { entries: searchEntries, docs: searchDocs },
-};
-const sizes = {};
-for (const [name, value] of Object.entries(files)) {
+/* 时间轴图表：每人只保留 [年份文案, 书名, 排序年, 是否代表著作]。 */
+const timeline = { works: {} };
+for (const person of site.people) {
+  timeline.works[person.slug] = person.works.map((work) =>
+    work.representative
+      ? [work.year, work.title, work.sortYear, 1]
+      : [work.year, work.title, work.sortYear],
+  );
+}
+
+/* 检索语料：紧凑 payload（与 index.people 顺序对齐），由 scripts/lib/search-index.mjs 生成；
+   前端 src/lib/search.ts 拉取后按 index + 此 payload 重建与旧版完全一致的检索条目。 */
+const searchPayload = buildSearchPayload(site);
+
+/* 数据版本：对全部前端数据内容取哈希；任何内容变化都会让 ?v= 变化，从而绕过 CDN/浏览器缓存。 */
+const hash = createHash("sha256");
+hash.update("index:");
+hash.update(JSON.stringify(index));
+hash.update("\ntimeline:");
+hash.update(JSON.stringify(timeline));
+hash.update("\nsearch:");
+hash.update(JSON.stringify(searchPayload));
+hash.update("\ndetails:");
+for (const person of site.people) {
+  hash.update(person.slug);
+  hash.update(":");
+  hash.update(JSON.stringify(details[person.slug]));
+}
+const dataVersion = hash.digest("hex").slice(0, 12);
+index.dataVersion = dataVersion;
+
+/* 输出：src/generated/{site,index}.json + public/data/**。每次重建先清空 public/data，避免已删除人物残留。 */
+const writeJson = (file, value) => {
   const text = JSON.stringify(value);
-  writeFileSync(join(outDir, name), text + "\n", "utf8");
-  sizes[name] = Buffer.byteLength(text, "utf8");
+  writeFileSync(file, text + "\n", "utf8");
+  return Buffer.byteLength(text, "utf8");
+};
+
+const siteText = JSON.stringify(site, null, 2) + "\n";
+writeFileSync(join(outDir, "site.json"), siteText, "utf8");
+const sizes = {
+  index: writeJson(join(outDir, "index.json"), index),
+  full: Buffer.byteLength(siteText, "utf8"),
+  person: 0,
+  personMax: 0,
+  personMin: Infinity,
+  timeline: 0,
+  search: 0,
+  people: 0,
+};
+
+const dataDir = join(root, "public", "data");
+rmSync(dataDir, { recursive: true, force: true });
+mkdirSync(join(dataDir, "p"), { recursive: true });
+
+for (const person of site.people) {
+  const bytes = writeJson(join(dataDir, "p", `${person.slug}.json`), details[person.slug]);
+  sizes.person += bytes;
+  sizes.personMax = Math.max(sizes.personMax, bytes);
+  sizes.personMin = Math.min(sizes.personMin, bytes);
+  sizes.people += 1;
 }
-const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
+sizes.timeline = writeJson(join(dataDir, "timeline.json"), timeline);
+sizes.search = writeJson(join(dataDir, "search.json"), searchPayload);
+
+const kb = (n) => `${(n / 1024).toFixed(n >= 1024 * 100 ? 0 : 1)} KB`;
+const gzKb = (path) => `${(gzipSync(readFileSync(path)).length / 1024).toFixed(1)} KB`;
+const sizeNote = (label, path, bytes) => `${label} ${kb(bytes)} raw / ${gzKb(path)} gzip`;
 
 const { stats } = site;
 console.log(
   `✓ 解析 ${stats.persons} 份档案 → src/generated/site.json（${stats.persons} 人 · ${stats.groups} 流派 · ${stats.relations} 组关系（${stats.relationRecords} 条带类型关系记录）· ${stats.externalRelations} 条库外关联 · ${stats.chars.toLocaleString("zh-CN")} 字符 · 跨度 ${stats.spanStart}—${stats.spanLabel}）`,
 );
 console.log(`  关系口径：同一对人物只计 1 组关系；人物 relationCount = 库内唯一关联人物数`);
+console.log(`  数据版本 dataVersion = ${dataVersion}`);
 console.log(
-  `  前端数据拆分：index.json（轻量索引，首屏同步）${kb(sizes["index.json"])} · details.json（人物正文，按需 chunk）${kb(sizes["details.json"])} · search.json（检索语料，已预编译）${kb(sizes["search.json"])} · 合计 ${kb(sizes["index.json"] + sizes["details.json"] + sizes["search.json"])}`,
+  `  首屏索引：src/generated/index.json（随入口内联）${sizeNote("", join(outDir, "index.json"), sizes.index)}；全量 site.json（仅脚本用）${kb(sizes.full)}`,
+);
+console.log(
+  `  按需正文：public/data/p/<slug>.json × ${sizes.people} 人，合计 ${kb(sizes.person)} raw；单人 ${kb(sizes.personMin)}–${kb(sizes.personMax)}（均值约 ${kb(sizes.person / sizes.people)}）`,
+);
+console.log(
+  `  时间轴图表：public/data/timeline.json ${sizeNote("", join(dataDir, "timeline.json"), sizes.timeline)} · 检索语料：public/data/search.json ${sizeNote("", join(dataDir, "search.json"), sizes.search)}`,
+);
+console.log(
+  `  说明：进入人物页只需入口 + 该人物的 1 个 JSON（不再下载全量正文与检索索引）；push 前请提交 public/data/ 变更（Vite 会原样复制到 dist/data/）。`,
 );
 console.log(`  配置：${cfg.site.title} / ${cfg.site.discipline}`);

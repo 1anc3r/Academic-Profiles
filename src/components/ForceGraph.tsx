@@ -3,7 +3,7 @@ import type { JSX, PointerEvent as ReactPointerEvent } from "react";
 import { groupOf, personBySlug, relationPairKey } from "../data";
 import { computeLayout, nodeRadius } from "../lib/graph";
 import type { Point } from "../lib/graph";
-import type { Edge, Person, RelationType } from "../types";
+import type { Edge, PersonIndex, RelationType } from "../types";
 
 const EDGE_STYLE: Record<RelationType, { label: string; color: string; dash?: string; both: boolean }> = {
   origin: { label: "渊源", color: "#7a6a4f", both: false },
@@ -24,7 +24,7 @@ function markerId(color: string): string {
 }
 
 interface Props {
-  people: Person[];
+  people: PersonIndex[];
   edges: Edge[];
   selected: string | null;
   onSelect: (slug: string | null) => void;
@@ -160,7 +160,7 @@ const GraphEdges = memo(function GraphEdges({
 });
 
 interface GraphNodeProps {
-  person: Person;
+  person: PersonIndex;
   x: number;
   y: number;
   r: number;
@@ -247,7 +247,7 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
   const dense = people.length > 40;
   const narrow = width < 560;
   const height = narrow ? 520 : people.length > 40 ? 800 : people.length > 24 ? 700 : 600;
-  const radiusOf = (person: Person): number =>
+  const radiusOf = (person: PersonIndex): number =>
     dense ? Math.max(7, 7 + person.relationCount * 0.75) : nodeRadius(person);
 
   /* 视图变换（平移/缩放）保存在 ref 中，直接写 <g transform>：拖动、滚轮不再触发 React 重渲染 */

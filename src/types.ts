@@ -65,7 +65,8 @@ export interface RepresentativeWork {
 
 /**
  * 人物轻量索引字段：列表、筛选、搜索、关系图与卡片需要的全部字段。
- * 由 scripts/build-content.mjs 写入 src/generated/index.json，首屏同步加载。
+ * 由 scripts/build-content.mjs 写入 src/generated/index.json，随入口内联（约 60KB gzip），
+ * 首页、关系网、对照候选、时间轴骨架只依赖它，不再等待整包人物正文。
  */
 export interface PersonBase {
   slug: string;
@@ -97,8 +98,9 @@ export interface PersonIndex extends PersonBase {
 }
 
 /**
- * 人物档案正文（全站数据体积的约 87%）：独立 chunk，按需/闲时加载，
- * 见 src/generated/details.json 与 data.tsx 的 loadDetails()。
+ * 人物档案正文（全站数据体积的约 87%）：构建期按人物拆成 public/data/p/<slug>.json
+ * （每人约 23–76KB raw、中位约 38KB；gzip 约 5–26KB、中位约 10KB），进入人物页或需要某人的关系/对照/年表时按需加载，
+ * 见 data.tsx 的 loadPersonDetail()。任何页面都不再下载全量正文。
  */
 export interface PersonDetails {
   representative: RepresentativeWork[];
@@ -130,6 +132,26 @@ export interface PersonDetails {
 
 /** 完整人物档案 = 轻量索引 + 正文。人物详情、时间轴、对照、关系面板使用。 */
 export interface Person extends PersonIndex, PersonDetails {}
+
+/**
+ * 时间轴图表只用到人物的索引字段 + 著作的年份/书名/代表著作标记。
+ * 构建期把 100 人的这部分压成 public/data/timeline.json（约 54KB raw / 20KB gzip），
+ * 避免为了画图加载全部人物正文；选中某人后再单独拉取其正文用于右侧面板。
+ */
+export type TimelineWorkTuple = [year: string, title: string, sortYear: number | null, representative?: 1];
+
+export interface TimelinePayload {
+  works: Record<string, TimelineWorkTuple[]>;
+}
+
+export interface TimelineChartWork {
+  year: string;
+  title: string;
+  sortYear: number | null;
+  representative?: boolean;
+}
+
+export type TimelineChartPerson = PersonIndex & { works: TimelineChartWork[] };
 
 export interface Period {
   id: string;
@@ -187,7 +209,11 @@ export interface Site {
   edges: Edge[];
 }
 
-/** 首屏轻量站点数据：与 Site 同构，但 people 只含索引字段。 */
-export type SiteIndex = Omit<Site, "people"> & { people: PersonIndex[] };
+/**
+ * 首屏轻量站点数据：与 Site 同构，但 people 只含索引字段。
+ * dataVersion 是构建期对全部数据文件内容计算的短哈希，用于给 public/data/*.json
+ * 追加 ?v=... 缓存版本（文件本身不带哈希，必须靠它做缓存失效）。
+ */
+export type SiteIndex = Omit<Site, "people"> & { people: PersonIndex[]; dataVersion: string };
 
 export type RelationKey = "origins" | "influences" | "collaborations" | "competitions";

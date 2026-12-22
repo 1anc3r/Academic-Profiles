@@ -13,9 +13,12 @@ import type {
   RelationType,
   RepresentativeWork,
   SiteIndex,
+  TimelineChartPerson,
+  TimelinePayload,
 } from "./types";
 
-/* 首屏只同步加载轻量索引（index.json）；人物正文 details.json 是独立 chunk，见 loadDetails()。 */
+/* 首屏同步加载轻量索引（index.json，随入口内联，约 60KB gzip）。
+   人物正文、时间轴图表数据、检索语料都在 public/data/ 下按需加载，见下方加载函数。 */
 export const site = raw as unknown as SiteIndex;
 
 export const personBySlug = new Map<string, PersonIndex>(site.people.map((p) => [p.slug, p]));
@@ -35,46 +38,101 @@ for (const p of site.people) {
 }
 export const totalWorkCount = site.people.reduce((n, p) => n + p.workCount, 0);
 
-/* ───────────────────────────── 人物正文懒加载 ───────────────────────────── */
+/* ───────────────────────────── 按需数据加载（public/data） ─────────────────────────────
+   以前所有非首页路由都要先下载 details.json（3.79MB raw / 864KB gzip）与 search.json
+   （480KB raw / 98KB gzip），移动端因此白屏 10 秒以上。现在拆成：
+   · p/<slug>.json：单人正文（中位约 38KB raw / 10KB gzip），进人物页只取这一份；
+   · timeline.json：时间轴图表用的紧凑著作数据（约 54KB raw / 20KB gzip）；
+   · search.json：紧凑检索语料（约 74KB raw / 27KB gzip），搜索/闲时加载。
+   每个文件带 ?v=dataVersion 做缓存失效；模块级缓存 + 在途 Promise 去重，失败清缓存可重试。 */
 
-export type DetailsMap = Record<string, PersonDetails>;
+export function dataUrl(file: string): string {
+  return `${import.meta.env.BASE_URL}data/${file}?v=${site.dataVersion}`;
+}
 
-let detailsPromise: Promise<DetailsMap> | null = null;
-let detailsState: DetailsMap | null = null;
+async function fetchJson<T>(file: string): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(dataUrl(file));
+  } catch {
+    throw new Error("网络连接失败，请检查网络后重试");
+  }
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new Error("数据格式异常");
+  }
+}
 
-/**
- * 加载人物正文 chunk（约 3.9 MB，独立分包）。首次调用发起请求，之后复用同一个 Promise/结果。
- * 失败会清空缓存以便重试。
- */
-export function loadDetails(): Promise<DetailsMap> {
-  if (!detailsPromise) {
-    detailsPromise = import("./generated/details.json")
-      .then((mod) => {
-        detailsState = (mod.default ?? mod) as unknown as DetailsMap;
-        return detailsState;
+const personDetails = new Map<string, PersonDetails>();
+const personDetailPromises = new Map<string, Promise<PersonDetails>>();
+
+/** 已缓存的人物正文（未加载时为 undefined）。 */
+export function getLoadedPersonDetail(slug: string): PersonDetails | undefined {
+  return personDetails.get(slug);
+}
+
+/** 加载单个人物的正文（中位约 10KB gzip）。同一人只请求一次；失败后可重试。 */
+export function loadPersonDetail(slug: string): Promise<PersonDetails> {
+  const cached = personDetails.get(slug);
+  if (cached) return Promise.resolve(cached);
+  let promise = personDetailPromises.get(slug);
+  if (!promise) {
+    promise = fetchJson<PersonDetails>(`p/${slug}.json`)
+      .then((detail) => {
+        personDetails.set(slug, detail);
+        return detail;
       })
-      .catch((error) => {
-        detailsPromise = null;
+      .catch((error: unknown) => {
+        personDetailPromises.delete(slug);
+        throw error;
+      });
+    personDetailPromises.set(slug, promise);
+  }
+  return promise;
+}
+
+let timelinePromise: Promise<TimelinePayload> | null = null;
+let timelineState: TimelinePayload | null = null;
+
+/** 已缓存的时间轴图表数据（未加载时为 null）。 */
+export function getLoadedTimelineData(): TimelinePayload | null {
+  return timelineState;
+}
+
+/** 加载时间轴图表数据（约 20KB gzip）。全站只请求/解析一次；失败后可重试。 */
+export function loadTimelineData(): Promise<TimelinePayload> {
+  if (!timelinePromise) {
+    timelinePromise = fetchJson<TimelinePayload>("timeline.json")
+      .then((payload) => {
+        timelineState = payload;
+        return payload;
+      })
+      .catch((error: unknown) => {
+        timelinePromise = null;
         throw error;
       });
   }
-  return detailsPromise;
+  return timelinePromise;
 }
 
-/** 已加载完成的正文（未加载时为 null）。 */
-export function getLoadedDetails(): DetailsMap | null {
-  return detailsState;
+/** 轻量索引人物 + 单人正文 → 完整档案；正文未加载时返回 null。 */
+export function hydratePerson(person: PersonIndex, detail: PersonDetails | null | undefined): Person | null {
+  return detail ? { ...person, ...detail } : null;
 }
 
-/** 轻量索引人物 + 正文 → 完整档案；正文未加载或缺少该人物时返回 null。 */
-export function hydratePerson(person: PersonIndex, details: DetailsMap | null | undefined): Person | null {
-  const extra = details?.[person.slug];
-  return extra ? { ...person, ...extra } : null;
-}
-
-/** 批量合并索引与正文（保持传入顺序，缺失正文的人物被跳过）。 */
-export function hydratePeople(people: readonly PersonIndex[], details: DetailsMap): Person[] {
-  return people.map((person) => hydratePerson(person, details)).filter((p): p is Person => Boolean(p));
+/** 把紧凑时间轴数据挂到按生年排序的索引人物上，供 TimelineChart 渲染。 */
+export function timelineChartPeople(payload: TimelinePayload): TimelineChartPerson[] {
+  return peopleByBirth.map((person) => ({
+    ...person,
+    works: (payload.works[person.slug] ?? []).map(([year, title, sortYear, representative]) => ({
+      year,
+      title,
+      sortYear,
+      representative: representative === 1,
+    })),
+  }));
 }
 
 /* ───────────────────────────── 基础查询 ───────────────────────────── */
@@ -224,8 +282,11 @@ export function relationNames(person: Pick<PersonIndex, "slug">, key: RelationKe
   return out;
 }
 
-/** 库外关联：正文里出现、但本库没有对应人物档案，因此不建边。需要已加载的人物正文。 */
-export function externalRelationsOf(person: Person, key: RelationKey): ExternalRelation[] {
+/** 库外关联：正文里出现、但本库没有对应人物档案，因此不建边。需要该人物的正文（已加载时才有值）。 */
+export function externalRelationsOf(
+  person: Pick<PersonDetails, "externalRelations"> | { externalRelations?: PersonDetails["externalRelations"] },
+  key: RelationKey,
+): ExternalRelation[] {
   return person.externalRelations?.[key] ?? [];
 }
 

@@ -3,18 +3,20 @@ import type { CSSProperties, JSX } from "react";
 import {
   externalRelationCount,
   formatYear,
+  getLoadedPersonDetail,
   groupOf,
   hydratePerson,
+  loadPersonDetail,
   personBySlug,
   relationSummary,
   relationSummaryText,
   representativeLabel,
   site,
-  type DetailsMap,
 } from "../data";
 import { PeopleSearch } from "../components/PeopleSearch";
+import { RouteLoading } from "../components/RouteLoading";
 import { navigate } from "../lib/router";
-import { personMatches } from "../lib/search";
+import { loadSearch, personMatches, useSearchReady } from "../lib/search";
 import type { Person } from "../types";
 
 const ROWS = [
@@ -100,15 +102,60 @@ function normalize(value: string): string {
   return value.replace(/\s+/g, "").replace(/[《》（）()、，。；：·-]/g, "").toLowerCase();
 }
 
-export function ComparePage({ ids, details }: { ids: string[]; details: DetailsMap }): JSX.Element {
+/**
+ * 对照页：选择器与候选列表只用轻量索引；选定 2–3 人后并行加载这几人的
+ * p/<slug>.json（每人中位约 10KB gzip），不再等待 3.9MB 全量正文。
+ */
+export function ComparePage({ ids }: { ids: string[] }): JSX.Element {
   const selected = useMemo(
     () => ids.filter((id, i) => personBySlug.has(id) && ids.indexOf(id) === i).slice(0, 3),
     [ids],
   );
+  const selectedKey = selected.join(",");
+  /* 检索语料在后台加载：加载完成后触发重渲染，让按著作名/思想名的搜索完整生效。 */
+  const searchReady = useSearchReady();
+
+  useEffect(() => {
+    loadSearch().catch(() => undefined);
+  }, []);
+
+  /* 已选人物的正文：已缓存的直接命中，缺失的并行拉取；失败可重试（已成功的保留在缓存里）。 */
+  const [, setTick] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setLoadError(null);
+    const missing = selected.filter((id) => !getLoadedPersonDetail(id));
+    if (selected.length < 2 || missing.length === 0) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    Promise.all(missing.map((id) => loadPersonDetail(id)))
+      .then(() => {
+        if (!alive) return;
+        setLoading(false);
+        setTick((n) => n + 1);
+      })
+      .catch((error: unknown) => {
+        if (!alive) return;
+        setLoading(false);
+        setLoadError(error instanceof Error ? error.message : "网络异常");
+        setTick((n) => n + 1);
+      });
+    return () => {
+      alive = false;
+    };
+    // selectedKey 只在已选人物集合变化时变化；attempt 由「重试」按钮递增。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedKey, attempt]);
+
   const people = selected
     .map((id) => {
       const index = personBySlug.get(id);
-      return index ? hydratePerson(index, details) : null;
+      return index ? hydratePerson(index, getLoadedPersonDetail(id)) : null;
     })
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
@@ -129,11 +176,14 @@ export function ComparePage({ ids, details }: { ids: string[]; details: DetailsM
   const diffs = ROWS.map((row) => new Set(people.map((p) => normalize(cellText(p, row.key)))).size > 1);
 
   const [query, setQuery] = useState("");
-  const matched = useMemo(() => site.people.filter((p) => personMatches(p, query)), [query]);
+  const matched = useMemo(
+    () => site.people.filter((p) => personMatches(p, query)),
+    [query, searchReady],
+  );
   // 已选中的始终留在候选里，免得被搜索词挡住、无法取消
   const candidates = useMemo(
     () => site.people.filter((p) => selected.includes(p.slug) || personMatches(p, query)),
-    [selected, query],
+    [selected, query, searchReady],
   );
 
   return (
@@ -183,7 +233,16 @@ export function ComparePage({ ids, details }: { ids: string[]; details: DetailsM
         </div>
       </section>
 
-      {people.length >= 2 ? (
+      {selected.length >= 2 && (loading || loadError) ? (
+        <RouteLoading
+          error={loading ? null : loadError}
+          message="正在准备对照表…"
+          onRetry={() => {
+            setLoadError(null);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      ) : people.length >= 2 ? (
         <>
           <div className="compare-table-wrap" role="region" aria-label="人物对照表" tabIndex={0}>
             <table className="compare-table">

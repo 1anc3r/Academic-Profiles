@@ -3,7 +3,7 @@
 把 `content/` 里的人物档案（Markdown）编译成一座静态、无后端、可离线部署的类 wiki 站点：人物页、时间轴、关系网、对照表与全站搜索。
 
 - 纯静态：`Vite + React + TypeScript`，哈希路由（`#/p/…`），可直接放在 GitHub Pages、对象存储或任意静态服务器。
-- 无后端、无追踪：搜索索引、关系边、生卒年全部在构建时生成。
+- 无后端、无追踪：轻量索引、关系边、生卒年在构建时生成并内联进入口；人物正文、时间轴与检索语料拆成静态 JSON 按需加载，见「[加载与性能](#加载与性能数据按需加载)」。
 - 原文不动：构建脚本只读取 `content/*.md`，把排版标记翻译成结构化 JSON；部署时不暴露人物档案原件。
 
 ## 快速开始
@@ -17,37 +17,55 @@ pnpm preview    # 预览 dist/
 
 `pnpm build` 会依次执行：
 
-1. `scripts/build-content.mjs`：先把 `content/config.md` 的映射表同步进 `src/site.config.json`，再把 `content/*.md` 解析成 `src/generated/site.json`；
+1. `scripts/build-content.mjs`：先把 `content/config.md` 的映射表同步进 `src/site.config.json`，再把 `content/*.md` 解析成全量数据 `src/generated/site.json` 与轻量索引 `src/generated/index.json`，并生成 `public/data/` 下的按需数据；
 2. `scripts/check-content.mjs`：结构校验（五段齐全、表格列数一致、无残留标记、关系端点存在、代表著作可匹配），不通过则构建失败；
-3. `tsc --noEmit` 与 `vite build`。
+3. `tsc --noEmit` 与 `vite build`：打包入口（内联轻量索引）与 CSS，并把 `public/` 原样复制为 `dist/`（`dist/data/` 即按需数据）；不再产出 `details` / `search` 大分包。
+
+`build-content` 一次构建产出三类数据：
+
+- `src/generated/site.json`：全量站点数据（约 7.5MB），供构建脚本、结构校验等工具使用，不进入前端；
+- `src/generated/index.json`：轻量索引（约 247KB raw / 58KB gzip），随入口 JS 内联；人物、流派、时期、关系边、统计与 `dataVersion`（内容哈希）都在这里；
+- `public/data/`：按需加载的静态数据，随 `vite build` 原样复制到 `dist/data/`：
+  - `p/<slug>.json` ×100：单人正文（23–75KB raw，中位约 38KB；gzip 后 5–25KB，中位约 10KB）；
+  - `timeline.json`：时间轴图表专用的紧凑著作数据（约 54KB raw / 20KB gzip）；
+  - `search.json`：紧凑检索语料（约 74KB raw / 27KB gzip），运行时在浏览器里重建检索索引。
+
+`dataVersion` 写入 `index.json`，所有按需文件 URL 都带 `?v=<dataVersion>` 做缓存失效。`public/data/` 需要随仓库提交（`dist/` 与 `src/generated/` 已在 `.gitignore` 中忽略）；`src/site.config.json` 由构建从 `content/config.md` 同步，提交时保持干净。`pnpm dev` 与 `pnpm content` 同样会重新生成 `public/data/`。
 
 ## 目录
 
 ```
 content/                   原始人物档案（单一事实来源）
 scripts/
-  build-content.mjs        解析、抽取、生成索引与关系边
+  build-content.mjs        解析档案，生成全量/轻量索引、关系边与按需数据（public/data）
   check-content.mjs        构建期结构校验
   screenshot.mjs           README 截图脚本（Chrome headless + CDP，可复跑）
-  lib/                     解析器与配置同步（content / config / pinyin）
+  lib/                     解析、配置同步与检索语料（content / config / pinyin / search-index）
 src/
-  data.tsx                 站点数据访问层（分组、关系口径、年表锚点、格式化）
-  types.ts                 数据类型
+  data.tsx                 站点索引 + 按需加载层（loadPersonDetail / loadTimelineData / dataUrl 等；分组、关系口径、年表锚点、格式化）
+  types.ts                 数据类型：轻量索引 PersonIndex 与正文 PersonDetails 拆分，另有 TimelinePayload 等
   lib/                     路由、搜索、力导向布局与文本工具（router / search / graph / text）
   site.config.json         映射表与站点配置（由 config.md 同步维护）
   pages/                   Home / Person / Timeline / Relations / Compare / About / NotFound
   components/              Header / BottomTabs / PageHead / FilterBar / PersonCard / PersonTimelines /
-                           TimelineChart / TimelineKit / ForceGraph / RelationTree / SearchOverlay / ThemeToggle
-  generated/site.json      构建产物（已 gitignore，随 build 生成）
+                           TimelineChart / TimelineKit / ForceGraph / RelationTree / SearchOverlay /
+                           ThemeToggle / RouteLoading
+  generated/site.json      构建产物：全量数据（已 gitignore，供脚本与校验使用）
+  generated/index.json     构建产物：轻量索引（已 gitignore，随 build 生成并内联进入口）
 public/
   favicon.svg
+  data/                    按需加载的数据（需随仓库提交；随 vite build 复制到 dist/data/）：
+    p/<slug>.json          100 位人物的单人正文
+    timeline.json          时间轴图表专用紧凑著作数据
+    search.json            紧凑检索语料（运行时重建索引）
 docs/
+  PERFORMANCE.md          移动端限速实测：BEFORE / AFTER 对照、数据层、缓存与失败策略、手工复现要点（本轮临时 harness 仅存档）
   screenshots/             README 各模块截图（由 scripts/screenshot.mjs 生成）
 ```
 
 ## 页面
 
-站点现有 **公共管理领域 100 位人物、15 个流派、7 个学术时期、409 组库内关系、档案正文合计 548,284 字** （可替换为其他学科人物，按照「[新增一位人物](#新增一位人物)」）；关系统计口径见下文「[关系口径](#关系口径)」。
+站点现有 **公共管理领域 100 位人物、15 个流派、9 个学术时期、409 组库内关系、档案正文合计 548,340 字** （可替换为其他学科人物，按照「[新增一位人物](#新增一位人物)」）；关系统计口径见下文「[关系口径](#关系口径)」。
 
 以下截图均由 `node scripts/screenshot.mjs` 对当前 `dist/` 的真实渲染生成（桌面 1440×1000；移动端 390×844、2x 像素比）。重新构建后执行该脚本即可一键重拍并覆盖 `docs/screenshots/`。
 
@@ -98,7 +116,7 @@ docs/
 
 ![时间轴选中状态：选中托马斯·孟后，主图横条高亮，右侧显示人物信息、生平年表与学术著作](docs/screenshots/timeline-selected.png)
 
-*选中托马斯·孟后：主图对应横条高亮，右侧显示人物信息、「打开档案 / 取消选中」按钮以及完整的生平年表（9 条）与学术著作（3 部），两部分均可折叠。*
+*选中托马斯·孟后：主图对应横条高亮，右侧显示人物信息、「打开档案 / 取消选中」按钮，以及可折叠的生平年表（共 9 条，表内可滚动，截图显示前 7 条）与学术著作（3 部）。*
 
 - 路由（`#/timeline`）
 - 左侧是主体，右侧是辅助；
@@ -171,7 +189,44 @@ docs/
 - 任意页面按 `/`（或 `Ctrl/⌘ + K`）或点击页头「搜索」按钮呼出浮层；`Esc` 或点击浮层空白处关闭；
 - 搜索范围覆盖中英文姓名、别名、拼音、著作、思想与流派，结果按人物分组，标注命中类型（档案 / 著作 / 思想 / 流派）并高亮关键词；未输入时提示可检索的人物与著作总量，无结果时给出明确提示；
 - 支持 `↑` `↓` 选择、`Enter` 打开、`Esc` 关闭，也支持鼠标悬停与点击；打开「档案」进入人物页，打开「著作 / 思想」会定位到人物页的对应条目并高亮，打开「流派」回到首页按该流派筛选；
-- 搜索索引在构建期生成，无后端请求。
+- 搜索语料是构建期生成的静态文件 `public/data/search.json`（约 27KB gzip），在浏览器里重建索引，不依赖后端；打开搜索浮层（输入框自动聚焦）时按需加载，未就绪时显示加载提示，失败时提示并可关闭后重开重试。预热与加载策略见「[加载与性能](#加载与性能数据按需加载)」。
+
+## 加载与性能：数据按需加载
+
+站点数据拆成**入口内联的轻量索引**与 **`public/data/` 下的静态按需文件**两层：首屏只加载入口 JS/CSS 及其内联索引，之后每个页面只取自己真正需要的那一小份 JSON。最终构建产物中入口 JS 约 564KB raw / 158KB gzip、CSS 约 40KB raw / 8.4KB gzip（已含轻量索引），不再有 `details` / `search` 大分包。
+
+| 数据 | 内容 | 体积（实测） | 何时加载 |
+| --- | --- | --- | --- |
+| `src/generated/index.json`（内联进入口） | 人物、流派、时期、关系边、统计与 `dataVersion` | 约 247KB raw / 58KB gzip | 首屏随入口加载 |
+| `p/<slug>.json` ×100 | 单人正文（定位、年表、著作、思想、关系说明） | 23–75KB raw（中位约 38KB）/ 5–25KB gzip（中位约 9.6KB） | 人物页只取当前一人；时间轴选中人物、对照表已选 2–3 人时按需取；关系网仅在选中人物有库外关联时取 |
+| `timeline.json` | 时间轴图表的紧凑著作数据 | 约 54KB raw / 20KB gzip | 进入时间轴页（悬停或聚焦「时间轴」链接时预热） |
+| `search.json` | 紧凑检索语料，运行时重建索引 | 约 74KB raw / 27KB gzip | 空闲 1.2s 后预取；打开搜索浮层（输入框聚焦）时加载；时间轴、关系网、对照页后台加载 |
+
+*表中体积均为约数：raw 为未压缩大小，gzip 为传输体积；按 1000 或 1024 进位、不同压缩级别会有小幅出入。*
+
+**各页策略**
+
+- **首页 / 关于**：只用入口内联索引，页面渲染不需要额外数据请求；除全局空闲预取（无操作约 1.2s 后才会取 `search.json`，不阻塞渲染）外不发请求。
+- **人物页**：流派、时期、姓名、生卒年等头部信息来自索引，立即显示；正文只多取 1 个 `p/<slug>.json`（中位约 10KB gzip）。悬停或聚焦人物链接时预热该人正文（移动端点按触发的 `pointerover` 也会命中），点击后复用同一个在途 Promise，不会重复请求。
+- **时间轴**：先取 `timeline.json`（约 20KB gzip）绘制图表；选中某人后再取该人的 `p/<slug>.json` 填充右侧年表与著作，切换人物时先显示索引里的姓名、生卒年与一句话定位。
+- **关系网**：默认全图只靠索引绘制（100 人 · 409 组关系）；选中人物后，仅当其有库外关联（`externalCount > 0`）才取该人正文来补全「库外」名单与说明，否则右侧分栏直接用索引渲染。
+- **对照表**：人物选择器只读索引；选定 2–3 人后并行取这几人的正文（缓存命中的跳过），只取这几份，不加载整库正文。
+- **搜索与筛选**：`search.json` 在无操作约 1.2s 后空闲预取（`requestIdleCallback`，超时上限 1.5s，不支持时立即执行），打开搜索浮层（输入框自动聚焦）时立即加载；时间轴、关系网、对照页在后台主动加载，以便按著作、思想搜索，加载完成后自动刷新筛选结果。按 `/` 或 `Ctrl/⌘ + K` 呼出浮层时若语料尚未就绪，输入关键词后结果区先显示「正在加载检索索引…」，就绪后自动出结果。
+
+**缓存、版本与失败处理**
+
+- 所有按需 URL 由 `dataUrl()` 拼成 `data/<file>?v=<dataVersion>`：`dataVersion` 是构建时对全量数据计算的内容哈希（写入 `index.json`），内容一变即换 URL，内容不变则长期命中 HTTP 缓存。
+- 每个数据文件在模块级缓存，并进行在途请求去重；`loadPersonDetail(slug)`、`loadTimelineData()`、`loadSearch()` 并发调用共享同一个 Promise。请求失败会清掉对应缓存，重试时重新发起；预热失败静默忽略，真正需要数据时由页面报错。
+- 加载失败只影响对应局部，不阻塞已经就绪的部分：
+  - 人物页正文区显示「内容加载失败：…」与「重试」，顶部信息仍在；
+  - 时间轴图表显示「正在加载时间轴数据…」，失败可重试；右侧面板单独显示「正在加载生平年表与著作…」或「生平年表与著作加载失败：…」+「重试」，不影响图表；
+  - 关系网面板显示「正在加载库外关联…」或「库外关联加载失败：…」+「重试」，全图仍可浏览；
+  - 对照表在选择器下方显示「正在准备对照表…」，失败可重试，选择器与已缓存的人物不受影响；
+  - 搜索浮层在语料未就绪且有输入时显示「正在加载检索索引…」，失败显示「检索索引加载失败：…」，关闭后重新打开即可重试。
+
+**与旧版对比**：旧版进入人物页要先下载 `details` 分包约 3.79MB（gzip 后仍约 0.86MB）再叠加约 480KB（gzip 后约 0.1MB）的检索语料，移动端白屏或等待 10 秒以上；新版人物页只多取 1 个中位约 10KB gzip 的小文件，首屏与交互不再被整库正文阻塞。
+
+> **移动端限速实测**（390×844 手机视口、Chrome 160 CDP，本地镜像同条件对比，详见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)）：在 slow（下行 80KiB/s、上行 30KiB/s、150ms RTT）下，人物页深链内容就绪 **14,415 → 2,910 ms**（4.95×），路由 spinner **11,934 → 379 ms**，整窗口传输 **1,124,125 → 209,637 B**（−81.4%）；4G（200KiB/s / 96KiB/s / 150ms RTT）下人物页 **6,262 → 1,530 ms**（4.09×）。首页首屏两种网络下基本持平（slow 2,847 → 2,772 ms、4G 1,602 → 1,564 ms），但整窗口传输均 **1,124,125 → 198,664 B**（−82.3%）；搜索「输入→首行」**1,035 → 156 ms**（slow）/ **587 → 220 ms**（4G）。以上为本地镜像 + CDP 限速的可复现实验，不等同真机真实网络；完整表、口径、缓存/失败策略与复现命令见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
 
 ## 关系口径
 
@@ -180,7 +235,8 @@ docs/
 - **原始记录另计**：档案原文中带类型的关系记录（学术渊源 / 学术影响 / 同代学术合作 / 同代学术竞争，按「类型 + 起点 + 终点」去重）共 **553 条**；另有 **677 条**指向库外人物的关系记录，对应「库外」人物——不在本库、不画关系线、不计入库内关系。
 - **同一对人物只取一条**：若一对人物同时出现在多类或多条记录里，按 `渊源 > 影响 > 合作 > 竞争` 的优先级取一条代表记录；关系网连线、关系树归组、关系网选中人物后的右侧关系分栏、对照表「学术脉络」都使用这一合并结果。
 - **各处展示一致**：首页「关系 409」与关系网「当前显示 … 组关系」是当前筛选下的库内唯一人物对数；人物卡片与关系树上的关系数 = 该人物在库内的唯一关联人物数（例如赫伯特·A·西蒙为 **33**，而原始带类型记录中涉及他的有 42 条）；关系树各组标题显示该组库内人数，并在有库外人物时另标「库外 N」，图中央标出「库内 N 人 · 库外 M 人」。
-- **数据总览**：100 位人物 · 15 个流派 · 7 个学术时期 · 409 组库内关系 · 553 条带类型关系记录 · 677 条库外关系记录 · 548,284 字。
+- **数据总览**：100 位人物 · 15 个流派 · 9 个学术时期 · 409 组库内关系 · 553 条带类型关系记录 · 677 条库外关系记录 · 548,340 字。
+- **字数口径**：字数按当前档案正文重新统计（548,340 字；旧版 548,284 已过期）。
 
 口径定义见 `src/data.tsx` 与 `scripts/lib/content.mjs`。
 
@@ -206,7 +262,7 @@ docs/
 4. 在 `content/config.md` 的「学术流派映射表 groups」里登记学术流派；
 5. 在 `content/config.md` 的「学术时期及学术锚点映射表 periods & milestones」里登记学术时期与锚点；
 6. 「三、学术著作」表格里把代表作**整行加粗**——这些就是该人物的代表著作，至少要有 1 部；
-7. `pnpm build` — 首页卡片、时间轴、关系图、搜索索引会自动收录。
+7. `pnpm build` — 首页卡片、时间轴、关系图、搜索语料会自动收录。
 
 ### 代表著作 representative
 
@@ -245,13 +301,15 @@ docs/
 
 workflow 用 `VITE_BASE=/<仓库名>/` 注入子路径，无需手改 `vite.config.ts`。若部署到用户主页根路径或自定义域名，构建时把 `VITE_BASE` 设为 `/` 即可。
 
+`public/data/` 是随仓库提交的按需数据（见「[加载与性能](#加载与性能数据按需加载)」）；workflow 每次 `pnpm build` 会重新生成它并随 `dist/` 一起发布，无需额外配置。
+
 ## 命令速查
 
 | 命令 | 作用 |
 | --- | --- |
-| `pnpm content` | 只重新编译内容 |
+| `pnpm content` | 只重新编译内容（同时生成 `index.json` 与 `public/data/` 按需数据） |
 | `pnpm check` | 只跑结构校验 |
-| `pnpm build` | 完整构建 |
+| `pnpm build` | 完整构建：生成索引与 `public/data/` 按需数据 → 结构校验 → `tsc` → `vite build` → `dist/` |
 | `pnpm preview` | 本地预览 `dist/` |
 | `node scripts/screenshot.mjs` | 对当前 `dist/` 重拍 README 截图到 `docs/screenshots/` |
 
@@ -261,5 +319,5 @@ workflow 用 `VITE_BASE=/<仓库名>/` 注入子路径，无需手改 `vite.conf
 
 - 分支与引用均来自档案原文；「引语」可选，如人物档案中无「引语」则跳过；若「引语」为概括，页面会标注「非原文」。
 - 流派分组、学科时期、时间轴锚点属于编者按学科史位置所做的编排，不表示人物本人认同。
-- 站点不写入原文，也不修改 `content/`；所有派生数据都在构建期生成。
-- README 中的截图仅用于文档展示；站点运行不依赖截图与基准脚本。
+- 站点不写入原文，也不修改 `content/`；轻量索引与 `public/data/` 按需数据都在构建期生成。
+- README 中的截图仅用于文档展示；站点运行不依赖截图脚本。

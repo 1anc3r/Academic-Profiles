@@ -6,9 +6,10 @@ import { PeopleSearch } from "../components/PeopleSearch";
 import {
   externalRelationCount,
   externalRelationsOf,
+  getLoadedPersonDetail,
   groupOf,
   hydratePerson,
-  hydratePeople,
+  loadPersonDetail,
   mergePairEdges,
   peopleByBirth,
   personBySlug,
@@ -16,11 +17,10 @@ import {
   relationMeta,
   relationsOf,
   site,
-  type DetailsMap,
 } from "../data";
 import { href } from "../lib/router";
-import { personMatches } from "../lib/search";
-import type { RelationType } from "../types";
+import { loadSearch, personMatches, useSearchReady } from "../lib/search";
+import type { PersonDetails, RelationType } from "../types";
 
 const RELATION_TYPES: RelationType[] = ["origin", "influence", "collaboration", "competition"];
 
@@ -35,7 +35,12 @@ function norm(value: string): string {
   return value.toLowerCase().replace(/\s+/g, "");
 }
 
-export function RelationsPage({ details }: { details: DetailsMap }): JSX.Element {
+/**
+ * 关系网页：图、节点、边、搜索与右侧人物头/库内关系全部来自入口内联的轻量索引，
+ * 零额外请求即可绘制；只有选中人物需要展示「库外关联」时才按需加载该人的
+ * p/<slug>.json（中位约 10KB gzip），不再等待 3.9MB 全量正文。
+ */
+export function RelationsPage(): JSX.Element {
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<string | null>(null);
   const [period, setPeriod] = useState<string | null>(null);
@@ -43,16 +48,21 @@ export function RelationsPage({ details }: { details: DetailsMap }): JSX.Element
   const [selected, setSelected] = useState<string | null>(null);
   /* 记住当前选中是否由搜索带出，用于清空搜索框时撤销 */
   const searchPicked = useRef(false);
+  /* 检索语料在后台加载：加载完成后触发重渲染，让按著作名/思想名的搜索完整生效。 */
+  const searchReady = useSearchReady();
 
-  const searched = useMemo(() => site.people.filter((p) => personMatches(p, query)), [query]);
+  useEffect(() => {
+    loadSearch().catch(() => undefined);
+  }, []);
+
+  const searched = useMemo(
+    () => site.people.filter((p) => personMatches(p, query)),
+    [query, searchReady],
+  );
   /* 搜索不再过滤节点，只用于定位人物；节点集合只受流派/时期筛选影响 */
   const people = useMemo(
-    () =>
-      hydratePeople(
-        peopleByBirth.filter((p) => (!group || p.group === group) && (!period || p.periodId === period)),
-        details,
-      ),
-    [group, period, details],
+    () => peopleByBirth.filter((p) => (!group || p.group === group) && (!period || p.periodId === period)),
+    [group, period],
   );
 
   const slugs = useMemo(() => new Set(people.map((p) => p.slug)), [people]);
@@ -107,10 +117,39 @@ export function RelationsPage({ details }: { details: DetailsMap }): JSX.Element
   };
 
   const personIndex = selected ? personBySlug.get(selected) : undefined;
-  const person = personIndex ? hydratePerson(personIndex, details) : undefined;
-  const groupInfo = person ? groupOf(person) : undefined;
-  const periodInfo = person ? periodOf(person) : undefined;
-  const personRelations = person ? relationsOf(person.slug) : null;
+  const groupInfo = personIndex ? groupOf(personIndex) : undefined;
+  const periodInfo = personIndex ? periodOf(personIndex) : undefined;
+  const personRelations = personIndex ? relationsOf(personIndex.slug) : null;
+
+  /* 仅当选中人物有库外关联时，才加载其正文；无库外关联的人物面板完全由索引即时渲染。 */
+  const [load, setLoad] = useState<{ slug: string; detail?: PersonDetails; error?: string } | null>(null);
+  const [detailAttempt, setDetailAttempt] = useState(0);
+  const needsDetail = Boolean(personIndex && personIndex.externalCount > 0);
+  useEffect(() => {
+    if (!selected || !needsDetail) return;
+    const cached = getLoadedPersonDetail(selected);
+    if (cached) {
+      setLoad({ slug: selected, detail: cached });
+      return;
+    }
+    setLoad({ slug: selected });
+    let alive = true;
+    loadPersonDetail(selected)
+      .then((detail) => {
+        if (alive) setLoad({ slug: selected, detail });
+      })
+      .catch((error: unknown) => {
+        if (alive) setLoad({ slug: selected, error: error instanceof Error ? error.message : "网络异常" });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [selected, needsDetail, detailAttempt]);
+
+  const cachedDetail = selected ? getLoadedPersonDetail(selected) : undefined;
+  const activeDetail = load && load.slug === selected ? load.detail ?? cachedDetail : cachedDetail;
+  const detailError = load && load.slug === selected ? load.error ?? null : null;
+  const full = personIndex ? hydratePerson(personIndex, activeDetail) : undefined;
 
   return (
     <div className="relations-page">
@@ -173,7 +212,7 @@ export function RelationsPage({ details }: { details: DetailsMap }): JSX.Element
         </section>
 
         <aside className="net-panel" aria-label="关系图信息面板">
-          {person ? (
+          {personIndex ? (
             <div className="panel-person">
               <div className="panel-row">
                 {groupInfo && (
@@ -187,12 +226,12 @@ export function RelationsPage({ details }: { details: DetailsMap }): JSX.Element
                   {periodInfo?.name ?? "未分期"}
                 </span>
               </div>
-              <h2 className="panel-name">{person.name}</h2>
-              <p className="panel-en">{person.en}</p>
-              <p className="panel-years">{person.yearsDisplay}</p>
-              <p className="panel-line">{person.oneLiner}</p>
+              <h2 className="panel-name">{personIndex.name}</h2>
+              <p className="panel-en">{personIndex.en}</p>
+              <p className="panel-years">{personIndex.yearsDisplay}</p>
+              <p className="panel-line">{personIndex.oneLiner}</p>
               <div className="panel-actions">
-                <a className="btn btn-solid" href={href(`/p/${person.slug}`)}>
+                <a className="btn btn-solid" href={href(`/p/${personIndex.slug}`)}>
                   打开档案
                 </a>
                 <button type="button" className="btn btn-ghost" onClick={() => setSelected(null)}>
@@ -202,7 +241,7 @@ export function RelationsPage({ details }: { details: DetailsMap }): JSX.Element
 
               {personRelations && (["origins", "influences", "collaborations", "competitions"] as const).map((key) => {
                 const list = personRelations[key];
-                const external = externalRelationsOf(person, key);
+                const external = full ? externalRelationsOf(full, key) : [];
                 if (list.length === 0 && external.length === 0) return null;
                 const meta = relationMeta[key];
                 return (
@@ -243,10 +282,32 @@ export function RelationsPage({ details }: { details: DetailsMap }): JSX.Element
                   </details>
                 );
               })}
-              {person.relationCount === 0 && (
+              {needsDetail && !full && (
+                detailError ? (
+                  <div className="panel-loading" role="alert">
+                    <p>库外关联加载失败：{detailError}</p>
+                    <button
+                      type="button"
+                      className="route-retry"
+                      onClick={() => {
+                        setLoad({ slug: personIndex.slug });
+                        setDetailAttempt((n) => n + 1);
+                      }}
+                    >
+                      重试
+                    </button>
+                  </div>
+                ) : (
+                  <div className="panel-loading" role="status" aria-live="polite" aria-busy="true">
+                    <span className="route-loading-dot" aria-hidden="true" />
+                    <p>正在加载库外关联…</p>
+                  </div>
+                )
+              )}
+              {personIndex.relationCount === 0 && (
                 <p className="panel-foot">
                   此人在库内没有可连线的明确关系。
-                  {externalRelationCount(person) ? "库外关联见上，不计入关系网。" : ""}
+                  {externalRelationCount(personIndex) ? "库外关联见上，不计入关系网。" : ""}
                 </p>
               )}
             </div>

@@ -2943,7 +2943,7 @@ code {
   }
 }
 
-/* 人物正文（懒加载 chunk）加载期间的占位；首屏/关于/搜索不经过此状态。 */
+/* 页面局部数据（单人正文 / 时间轴图表 / 对照人物）加载期间的占位；首页、关系网首屏不经过此状态。 */
 .route-loading {
   min-height: 46vh;
   display: flex;
@@ -2994,4 +2994,28 @@ code {
     transform: scale(1);
     opacity: 1;
   }
+}
+
+/* 时间轴 / 关系网右侧面板内：头部与库内关系立即可用，仅年表、著作或库外关联在途时的轻量占位。 */
+.panel-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line, #d8cfc0);
+  border-radius: 10px;
+  color: var(--ink-soft, #6b6257);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.panel-loading p {
+  margin: 0;
+}
+
+.panel-loading .route-loading-dot {
+  width: 9px;
+  height: 9px;
 }

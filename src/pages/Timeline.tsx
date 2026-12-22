@@ -1,52 +1,112 @@
 import { useEffect, useMemo, useState } from "react";
 import type { JSX } from "react";
 import {
-  representativeLabel,
+  getLoadedPersonDetail,
+  getLoadedTimelineData,
   groupOf,
   hydratePerson,
-  hydratePeople,
+  loadPersonDetail,
+  loadTimelineData,
   personBySlug,
   periodOf,
+  representativeLabel,
   site,
-  type DetailsMap,
+  timelineChartPeople,
 } from "../data";
 import { FilterBar } from "../components/FilterBar";
 import { PeopleSearch } from "../components/PeopleSearch";
 import { TimelineChart } from "../components/TimelineChart";
+import { RouteLoading } from "../components/RouteLoading";
 import { href } from "../lib/router";
-import { personMatches } from "../lib/search";
+import { loadSearch, personMatches, useSearchReady } from "../lib/search";
+import type { PersonDetails, TimelinePayload } from "../types";
 
-export function TimelinePage({ details }: { details: DetailsMap }): JSX.Element {
+/**
+ * 时间轴页：图表数据来自 public/data/timeline.json（约 20KB gzip，只用索引 + 每人
+ * [年份, 书名, 排序年, 是否代表著作]），不再等待 3.9MB 全量正文。选中某人后，右侧头部
+ * 立即用索引渲染，生平年表/著作再按需取该人的 p/<slug>.json（中位约 10KB gzip）。
+ */
+export function TimelinePage(): JSX.Element {
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<string | null>(null);
   const [period, setPeriod] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
 
-  const searched = useMemo(() => site.people.filter((p) => personMatches(p, query)), [query]);
+  const [payload, setPayload] = useState<TimelinePayload | null>(() => getLoadedTimelineData());
+  const [payloadError, setPayloadError] = useState<string | null>(null);
+  const [payloadAttempt, setPayloadAttempt] = useState(0);
+  /* 检索语料在后台加载：加载完成后触发重渲染，让按著作名/思想名的搜索完整生效。 */
+  const searchReady = useSearchReady();
+
+  useEffect(() => {
+    loadSearch().catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    const cached = getLoadedTimelineData();
+    setPayloadError(null);
+    if (cached) {
+      setPayload(cached);
+      return;
+    }
+    let alive = true;
+    loadTimelineData()
+      .then((data) => {
+        if (alive) setPayload(data);
+      })
+      .catch((error: unknown) => {
+        if (alive) setPayloadError(error instanceof Error ? error.message : "网络异常");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [payloadAttempt]);
+
+  const allPeople = useMemo(() => (payload ? timelineChartPeople(payload) : []), [payload]);
+  const searched = useMemo(
+    () => allPeople.filter((p) => personMatches(p, query)),
+    [allPeople, query, searchReady],
+  );
   const people = useMemo(
-    () =>
-      hydratePeople(
-        [...searched]
-          .sort((a, b) => (a.birth ?? 9999) - (b.birth ?? 9999))
-          .filter((p) => (!group || p.group === group) && (!period || p.periodId === period)),
-        details,
-      ),
-    [searched, group, period, details],
+    () => searched.filter((p) => (!group || p.group === group) && (!period || p.periodId === period)),
+    [searched, group, period],
   );
 
   useEffect(() => {
     if (selected && !people.some((p) => p.slug === selected)) setSelected(null);
   }, [people, selected]);
 
+  /* 选中人物的正文（仅右侧面板的年表/著作需要）：带缓存，切换人物时立即用索引头部。 */
+  const [load, setLoad] = useState<{ slug: string; detail?: PersonDetails; error?: string } | null>(null);
+  const [detailAttempt, setDetailAttempt] = useState(0);
+  useEffect(() => {
+    if (!selected) return;
+    const cached = getLoadedPersonDetail(selected);
+    if (cached) {
+      setLoad({ slug: selected, detail: cached });
+      return;
+    }
+    setLoad({ slug: selected });
+    let alive = true;
+    loadPersonDetail(selected)
+      .then((detail) => {
+        if (alive) setLoad({ slug: selected, detail });
+      })
+      .catch((error: unknown) => {
+        if (alive) setLoad({ slug: selected, error: error instanceof Error ? error.message : "网络异常" });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [selected, detailAttempt]);
+
   const personIndex = selected ? personBySlug.get(selected) : undefined;
-  const person = personIndex ? hydratePerson(personIndex, details) : undefined;
-  const groupInfo = person ? groupOf(person) : undefined;
-  const periodInfo = person ? periodOf(person) : undefined;
-  // const filterNote = query.trim()
-  //   ? `搜索「${query.trim()}」：${people.length} 位人物`
-  //   : group || period
-  //     ? `筛选中：${people.length} / ${site.people.length} 位人物`
-  //     : `全部 ${site.people.length} 位人物`;
+  const cachedDetail = selected ? getLoadedPersonDetail(selected) : undefined;
+  const activeDetail = load && load.slug === selected ? load.detail ?? cachedDetail : cachedDetail;
+  const detailError = load && load.slug === selected ? load.error ?? null : null;
+  const full = personIndex ? hydratePerson(personIndex, activeDetail) : undefined;
+  const groupInfo = personIndex ? groupOf(personIndex) : undefined;
+  const periodInfo = personIndex ? periodOf(personIndex) : undefined;
 
   return (
     <div className="timeline-page">
@@ -72,11 +132,22 @@ export function TimelinePage({ details }: { details: DetailsMap }): JSX.Element 
 
       <div className="timeline-layout">
         <section className="timeline-main" aria-label="人物时间轴">
-          <TimelineChart people={people} selected={selected} onSelect={setSelected} />
+          {payload ? (
+            <TimelineChart people={people} selected={selected} onSelect={setSelected} />
+          ) : (
+            <RouteLoading
+              error={payloadError}
+              message="正在加载时间轴数据…"
+              onRetry={() => {
+                setPayloadError(null);
+                setPayloadAttempt((n) => n + 1);
+              }}
+            />
+          )}
         </section>
 
         <aside className="timeline-panel" aria-label="时间轴信息面板">
-          {person ? (
+          {personIndex ? (
             <div className="panel-person">
               <div className="panel-row">
                 {groupInfo && (
@@ -90,51 +161,74 @@ export function TimelinePage({ details }: { details: DetailsMap }): JSX.Element 
                   {periodInfo?.name ?? "未分期"}
                 </span>
               </div>
-              <h2 className="panel-name">{person.name}</h2>
-              <p className="panel-en">{person.en}</p>
+              <h2 className="panel-name">{personIndex.name}</h2>
+              <p className="panel-en">{personIndex.en}</p>
               <p className="panel-years">
-                {person.yearsDisplay}
-                {person.yearsPending && <span className="soft"> · 卒年待考</span>}
+                {personIndex.yearsDisplay}
+                {personIndex.yearsPending && <span className="soft"> · 卒年待考</span>}
               </p>
-              <p className="panel-line">{person.oneLiner}</p>
-              {person.representative.length > 0 && (
+              <p className="panel-line">{personIndex.oneLiner}</p>
+              {full && full.representative.length > 0 && (
                 <p className="panel-rep">
-                  代表著作 · {person.representative.map(representativeLabel).join("、")}
+                  代表著作 · {full.representative.map(representativeLabel).join("、")}
                 </p>
               )}
               <div className="panel-actions">
-                <a className="btn btn-solid" href={href(`/p/${person.slug}`)}>
+                <a className="btn btn-solid" href={href(`/p/${personIndex.slug}`)}>
                   打开档案
                 </a>
                 <button type="button" className="btn btn-ghost" onClick={() => setSelected(null)}>
                   取消选中
                 </button>
               </div>
-              <details className="panel-details" open>
-                <summary>生平年表</summary>
-                <div className="mini-table">
-                  {person.timeline.map((entry, i) => (
-                    <div key={i} className="mini-row">
-                      <span className="mini-year">{entry.year}</span>
-                      <span>
-                        {entry.event}
-                        {entry.significance && <span className="soft"> · {entry.significance}</span>}
-                      </span>
+              {full ? (
+                <>
+                  <details className="panel-details" open>
+                    <summary>生平年表</summary>
+                    <div className="mini-table">
+                      {full.timeline.map((entry, i) => (
+                        <div key={i} className="mini-row">
+                          <span className="mini-year">{entry.year}</span>
+                          <span>
+                            {entry.event}
+                            {entry.significance && <span className="soft"> · {entry.significance}</span>}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </details>
-              <details className="panel-details" open>
-                <summary>学术著作（{person.works.length}）</summary>
-                <div className="mini-table">
-                  {person.works.map((work, i) => (
-                    <div key={i} className="mini-row">
-                      <span className="mini-year">{work.year}</span>
-                      <span>{work.title}</span>
+                  </details>
+                  <details className="panel-details" open>
+                    <summary>学术著作（{full.works.length}）</summary>
+                    <div className="mini-table">
+                      {full.works.map((work, i) => (
+                        <div key={i} className="mini-row">
+                          <span className="mini-year">{work.year}</span>
+                          <span>{work.title}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  </details>
+                </>
+              ) : detailError ? (
+                <div className="panel-loading" role="alert">
+                  <p>生平年表与著作加载失败：{detailError}</p>
+                  <button
+                    type="button"
+                    className="route-retry"
+                    onClick={() => {
+                      setLoad({ slug: personIndex.slug });
+                      setDetailAttempt((n) => n + 1);
+                    }}
+                  >
+                    重试
+                  </button>
                 </div>
-              </details>
+              ) : (
+                <div className="panel-loading" role="status" aria-live="polite" aria-busy="true">
+                  <span className="route-loading-dot" aria-hidden="true" />
+                  <p>正在加载生平年表与著作…</p>
+                </div>
+              )}
             </div>
           ) : (
             <div className="panel-idle">

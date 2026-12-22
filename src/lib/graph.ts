@@ -1,4 +1,4 @@
-import type { Edge, Person, PersonBase } from "../types";
+import type { Edge, PersonBase, PersonIndex } from "../types";
 
 function hashString(value: string): number {
   let h = 2166136261;
@@ -42,7 +42,7 @@ export function clearLayoutCache(): void {
 }
 
 function layoutKey(
-  people: Person[],
+  people: PersonIndex[],
   edges: Edge[],
   width: number,
   height: number,
@@ -75,7 +75,7 @@ function layoutKey(
  * - 同输入命中布局缓存（返回同一 Map，请勿修改返回值）。
  */
 export function computeLayout(
-  people: Person[],
+  people: PersonIndex[],
   edges: Edge[],
   width: number,
   height: number,
