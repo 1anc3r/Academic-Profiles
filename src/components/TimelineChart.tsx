@@ -677,9 +677,6 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
           <button type="button" onClick={() => applyDomainNow(clampDomain(FIT[0], FIT[1]))}>
             复位
           </button>
-          <button type="button" onClick={() => applyDomainNow([DATA_MIN, DATA_MAX])}>
-            全史
-          </button>
         </div>
       </div>
 

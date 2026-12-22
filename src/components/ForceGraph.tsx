@@ -340,6 +340,21 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
   const handleEnter = useCallback((slug: string) => setHovered(slug), []);
   const handleLeave = useCallback((slug: string) => setHovered((v) => (v === slug ? null : v)), []);
 
+  /** 工具栏按钮：即时缩放，锚点为当前视野中点 */
+  const zoomAt = useCallback((factor: number) => {
+    const v = viewRef.current;
+    const k = Math.min(3.2, Math.max(0.5, v.k * factor));
+    // 视野中点（svg 用户坐标）
+    const cx = width / 2;
+    const cy = height / 2;
+    // 保持中点下的图形坐标不变：newX = cx - (cx - v.x) / v.k * k
+    applyView({
+      k,
+      x: cx - ((cx - v.x) / v.k) * k,
+      y: cy - ((cy - v.y) / v.k) * k,
+    });
+  }, [width, height, applyView]);
+
   function onPointerDown(event: ReactPointerEvent<SVGSVGElement>): void {
     const isTouch = event.pointerType === "touch";
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -434,6 +449,7 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
           role="img"
           aria-label="关系网"
           onClick={(event) => {
+            if (moved.current) return;
             if ((event.target as Element).closest(".graph-node")) return;
             handleSelect(null);
           }}
@@ -493,9 +509,11 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
           <span className="hint-wide">光标拖动平移 · 滚轮缩放 · 点击查看详情</span>
           <span className="hint-touch">双指拖动平移 · 双指缩放 · 点击查看详情</span>
         </div>
-        <button type="button" className="graph-reset" onClick={resetView}>
-          复位
-        </button>
+        <div className="chart-buttons graph-toolbar">
+          <button type="button" onClick={() => zoomAt(1.25)} aria-label="放大">＋</button>
+          <button type="button" onClick={() => zoomAt(0.8)} aria-label="缩小">－</button>
+          <button type="button" className="graph-reset" onClick={resetView}>复位</button>
+        </div>
         {selected && <div className="graph-badge">自我中心网络</div>}
 
         {!selected && (

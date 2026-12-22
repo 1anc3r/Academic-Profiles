@@ -25,9 +25,9 @@ import type { RelationType } from "../types";
 const RELATION_TYPES: RelationType[] = ["origin", "influence", "collaboration", "competition"];
 
 const TYPE_META: Record<RelationType, { label: string; color: string; legend: string }> = {
-  origin: { label: "渊源", color: "#7a6a4f", legend: "师承、思想来源，单向箭头指向前辈" },
-  influence: { label: "影响", color: "#7a6a4f", legend: "学术影响与后续批评，单向箭头指向被影响者" },
-  collaboration: { label: "合作", color: "#3e6f96", legend: "同一议程上的并肩工作，双向虚线" },
+  origin: { label: "渊源", color: "#7a6a4f", legend: "师承、渊源，单向箭头指向被影响者" },
+  influence: { label: "影响", color: "#7a6a4f", legend: "后续影响，单向箭头指向被影响者" },
+  collaboration: { label: "合作", color: "#3e6f96", legend: "同一议程上的并肩合作，双向虚线" },
   competition: { label: "竞争", color: "#a1483f", legend: "同一问题上的竞争性答案，双向点线" },
 };
 
@@ -269,8 +269,8 @@ export function RelationsPage({ details }: { details: DetailsMap }): JSX.Element
                 ))}
               </ul>
               <p className="panel-foot">
-                当前显示 {people.length} 人 · {pairCount} 组关系。同一对人物只画一条边，按渊源、影响、合作、竞争的顺序取其一；卡片、关系树、关系网关系数均为同一口径，库外人物不计入。
-                标「库外」的人物不在本库，点击跳转必应搜索，不画连线。
+                当前显示 {people.length} 人 · {pairCount} 组关系。同一对人物只画一条边，按渊源、影响、合作、竞争的顺序取其一。
+                「库外」人物不计入，点击跳转必应搜索，不画连线。
                 点左侧任一节点，查看此人的关系分栏。
               </p>
             </div>
