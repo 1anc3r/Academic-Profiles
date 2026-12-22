@@ -2574,6 +2574,11 @@ code {
     gap: 16px;
   }
 
+  /* 导航隐藏后由操作区把剩余空间顶到右侧，避免按钮停在屏幕中间被灵动岛遮挡 */
+  .header-actions {
+    margin-left: auto;
+  }
+
   .brand-title {
     font-size: 17px;
   }
