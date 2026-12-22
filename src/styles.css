@@ -242,10 +242,13 @@ code {
   transition: border-color 0.15s, color 0.15s;
 }
 
-.icon-button:hover,
-.icon-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+/* 仅限真正支持悬停的指针设备；触屏点击后浏览器会保留 :hover，导致高亮不消失 */
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover,
+  .icon-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 }
 
 .icon-button svg {
@@ -380,9 +383,11 @@ code {
   flex-shrink: 0;
 }
 
-.search-button:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .search-button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 }
 
 .search-button kbd {
