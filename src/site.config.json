@@ -17,27 +17,43 @@
     },
     {
       "id": "founding",
-      "name": "传统行政学创立与奠基",
-      "short": "传统行政学奠基",
+      "name": "传统行政学创立",
+      "short": "传统行政学创立",
       "start": 1887,
       "end": 1922,
       "color": "#5f7a6a"
     },
     {
       "id": "classic",
-      "name": "传统行政学鼎盛与组织行为兴起",
+      "name": "传统行政学鼎盛",
       "short": "传统行政学鼎盛",
       "start": 1922,
+      "end": 1933,
+      "color": "#5f7a6a"
+    },
+    {
+      "id": "period-1933",
+      "name": "行为科学行政学兴起",
+      "short": "行为科学行政学兴起",
+      "start": 1933,
       "end": 1947,
-      "color": "#6b7c93"
+      "color": "#7d6a86"
     },
     {
       "id": "behavioral",
-      "name": "行为科学行政学与政策科学孕育",
-      "short": "行为主义、政策科学",
+      "name": "行为科学行政学鼎盛",
+      "short": "行为科学行政学鼎盛",
       "start": 1947,
-      "end": 1968,
+      "end": 1951,
       "color": "#7d6a86"
+    },
+    {
+      "id": "period-1951",
+      "name": "政策科学兴起",
+      "short": "政策科学兴起",
+      "start": 1951,
+      "end": 1968,
+      "color": "#9a5f52"
     },
     {
       "id": "new-pa",
@@ -48,7 +64,7 @@
       "color": "#5f8585"
     },
     {
-      "id": "npm",
+      "id": "new-pm",
       "name": "新公共管理兴起",
       "short": "新公共管理",
       "start": 1979,
@@ -58,7 +74,7 @@
     {
       "id": "period-2000",
       "name": "新公共服务兴起与多元治理发展",
-      "short": "新公共服务兴起与多元治理发展",
+      "short": "新公共服务",
       "start": 2000,
       "end": 2026,
       "color": "#44536b"
@@ -82,8 +98,16 @@
       "label": "《经济与社会》"
     },
     {
+      "year": 1933,
+      "label": "《工业文明的人类问题》"
+    },
+    {
       "year": 1947,
       "label": "《行政行为》"
+    },
+    {
+      "year": 1951,
+      "label": "《政策科学》"
     },
     {
       "year": 1968,
@@ -145,12 +169,12 @@
       "color": "#44536b"
     },
     {
-      "id": "npm",
+      "id": "new-pm",
       "name": "新公共管理",
       "color": "#8b5e3c"
     },
     {
-      "id": "new-public-service",
+      "id": "new-ps",
       "name": "新公共服务",
       "color": "#57707a"
     },
@@ -166,7 +190,7 @@
     },
     {
       "id": "central-local",
-      "name": "中央与地方关系理论",
+      "name": "央地关系理论",
       "color": "#6b5b4a"
     },
     {
@@ -2303,7 +2327,7 @@
     },
     "christopher-hood": {
       "file": "克里斯托弗·胡德个人介绍.md",
-      "group": "npm",
+      "group": "new-pm",
       "representative": [
         {
           "title": "政府的工具",
@@ -2331,7 +2355,7 @@
     },
     "ted-gaebler": {
       "file": "特德·盖布勒个人介绍.md",
-      "group": "npm",
+      "group": "new-pm",
       "representative": [
         {
           "title": "重塑政府",
@@ -2351,7 +2375,7 @@
     },
     "david-osborne": {
       "file": "戴维·奥斯本个人介绍.md",
-      "group": "npm",
+      "group": "new-pm",
       "representative": [
         {
           "title": "民主的实验室",
@@ -2379,7 +2403,7 @@
     },
     "robert-b-denhardt": {
       "file": "罗伯特·登哈特个人介绍.md",
-      "group": "new-public-service",
+      "group": "new-ps",
       "representative": [
         {
           "title": "新公共服务：服务，而不是掌舵",
@@ -2398,7 +2422,7 @@
     },
     "janet-v-denhardt": {
       "file": "珍妮特·登哈特个人介绍.md",
-      "group": "new-public-service",
+      "group": "new-ps",
       "representative": [
         {
           "title": "新公共服务：服务，而不是掌舵",

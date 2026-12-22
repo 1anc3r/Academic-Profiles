@@ -68,8 +68,8 @@
 | 1927 | 《世界大战中的宣传技巧》（Propaganda Technique in the World War） | 传播/宣传研究 | 一战宣传的符号、策略与效果 |
 | 1930 | 《精神病理学与政治》（Psychopathology and Politics） | 政治心理学 | 私人动机的公共移置、政治人格 |
 | 1935 | 《世界政治与个人不安全感》（World Politics and Personal Insecurity） | 政治心理学 | 不安全感、焦虑与世界政治 |
-| 1936 | **《政治学：谁得到什么？何时和如何得到？》（Politics: Who Gets What, When, How）** | 政治学 | 政治即价值分配、影响与精英 |
-| 1948 | **《社会传播的结构与功能》（The Structure and Function of Communication in Society）** | 传播学 | 5W模型、传播的功能 |
+| 1936 | 《政治学：谁得到什么？何时和如何得到？》（Politics: Who Gets What, When, How） | 政治学 | 政治即价值分配、影响与精英 |
+| 1948 | 《社会传播的结构与功能》（The Structure and Function of Communication in Society） | 传播学 | 5W模型、传播的功能 |
 | 1948 | 《权力与人格》（Power and Personality） | 政治心理学 | 权力、人格与政治行为 |
 | 1951 | **《政策科学：范围与方法的最新发展》（The Policy Sciences，与勒纳合编）** | 政策科学 | 政策科学的纲领、问题导向、多方法 |
 | 1956 | 《决策过程》（The Decision Process） | 政策科学 | 决策七阶段 |
