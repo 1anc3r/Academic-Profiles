@@ -588,8 +588,8 @@ code {
 .filterbar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   padding: 14px 0 22px;
+  gap: 8px;
   border-bottom: 1px dotted var(--line);
   margin-bottom: 26px;
 }
@@ -599,6 +599,60 @@ code {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  position: relative;
+}
+
+.filter-items {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+/* 隐藏的等宽副本只用于量按钮宽度，不参与布局、不可见也不占可访问树。 */
+.filter-measure {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.filter-measure-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+}
+
+.filter-measure-track .chip {
+  flex: 0 0 auto;
+}
+
+.filter-row.is-compact:not(.is-expanded) .filter-items {
+  flex-wrap: nowrap;
+}
+
+.filter-row.is-compact .chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.filter-row.is-compact .filter-more {
+  margin-left: auto;
+  justify-content: center;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.filter-row.is-compact .filter-more[aria-expanded="true"] {
+  letter-spacing: 0.02em;
 }
 
 .filter-label {
