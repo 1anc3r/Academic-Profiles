@@ -56,7 +56,7 @@ export function AboutPage(): JSX.Element {
       </section>
 
       <p className="about-foot">
-        本站为静态站点，无后台、无账号、不收集访问数据。
+        <strong>Ps.</strong> 本站为静态站点，无后台、无账号、不收集访问数据。
       </p>
     </div>
   );

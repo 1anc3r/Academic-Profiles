@@ -407,12 +407,12 @@ code {
 .site-main {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 44px 40px 48px;
+  padding: 44px 36px;
 }
 
 .site-footer {
   border-top: 1px solid var(--line-soft);
-  padding: 30px 40px 40px;
+  padding: 44px 36px;
   text-align: center;
   color: var(--muted);
   font-size: 12px;
@@ -440,7 +440,6 @@ code {
 }
 
 .hero {
-  padding: 26px 0 0;
   border-bottom: 1px solid var(--line-soft);
 }
 
@@ -455,7 +454,7 @@ code {
   font-size: 16.5px;
   line-height: 1.9;
   color: var(--ink-soft);
-  margin: 0 0 34px;
+  margin: 0 0 44px;
 }
 
 .stats {
@@ -496,7 +495,7 @@ code {
 }
 
 .people-section {
-  padding-top: 40px;
+  margin-top: 44px;
 }
 
 .section-head {
@@ -505,7 +504,6 @@ code {
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
 }
 
 .section-head h2 {
@@ -537,7 +535,6 @@ code {
   align-items: center;
   gap: 10px;
   padding: 8px 13px;
-  margin-bottom: 12px;
   border: 1px solid var(--line);
   background: var(--card);
   transition: border-color 0.15s;
@@ -588,10 +585,10 @@ code {
 .filterbar {
   display: flex;
   flex-direction: column;
-  padding: 14px 0 22px;
+  padding: 18px 0;
   gap: 8px;
   border-bottom: 1px dotted var(--line);
-  margin-bottom: 26px;
+  margin-bottom: 18px;
 }
 
 .filter-row {
@@ -830,9 +827,9 @@ code {
 /* ---------- 页头（内页） ---------- */
 
 .page-head {
-  padding: 6px 0 34px;
+  padding-bottom: 44px;
   border-bottom: 1px solid var(--line-soft);
-  margin-bottom: 30px;
+  margin-bottom: 44px;
 }
 
 .page-head .eyebrow {
@@ -1478,7 +1475,6 @@ code {
   grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.75fr);
   gap: 24px;
   align-items: start;
-  margin-top: 8px;
 }
 
 .timeline-main {
@@ -1509,7 +1505,7 @@ code {
 .timeline-chart {
   background: var(--panel);
   border: 1px solid var(--line-soft);
-  padding: 14px 14px 10px;
+  padding: 12px 14px 10px;
 }
 
 .chart-toolbar {
@@ -1518,7 +1514,6 @@ code {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 6px;
 }
 
 .chart-buttons {
@@ -1962,9 +1957,9 @@ code {
 /* ---------- 关系网页 ---------- */
 
 .relation-filter {
-  padding: 14px 0 20px;
+  padding: 0 0 18px;
   border-bottom: 1px dotted var(--line);
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 
 .net-layout {
@@ -2070,7 +2065,7 @@ code {
   color: var(--muted);
   background: color-mix(in srgb, var(--panel) 82%, transparent);
   border: 1px solid var(--line-soft);
-  padding: 9px 12px;
+  padding: 10px 12px;
   max-width: 300px;
 }
 
@@ -2157,7 +2152,7 @@ code {
   border: 1px solid var(--line-soft);
   background: var(--panel);
   padding: 18px 20px 20px;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
 
 .picker-head {
@@ -2356,11 +2351,11 @@ code {
 /* ---------- 关于页 ---------- */
 
 .about-page .page-head {
-  margin-bottom: 14px;
+  margin-bottom: 0px;
 }
 
 .about-section {
-  padding: 28px 0;
+  padding: 24px 0;
   border-bottom: 1px solid var(--line-soft);
 }
 
@@ -2411,7 +2406,7 @@ code {
 }
 
 .about-foot {
-  margin: 26px 0 0;
+  margin: 44px 0 0;
   font-size: 11.5px;
   color: var(--muted);
   letter-spacing: 0.02em;
@@ -2622,7 +2617,11 @@ code {
   }
 
   .site-main {
-    padding: 30px 22px 48px;
+    padding: 30px 22px;
+  }
+
+  .site-footer {
+    padding: 30px 22px 74px;
   }
 
   .header-inner {
@@ -2643,6 +2642,10 @@ code {
     font-size: clamp(40px, 11vw, 62px);
   }
 
+  .hero-lead {
+    margin-bottom: 30px;
+  }
+
   .stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -2658,6 +2661,10 @@ code {
 
   .stat:nth-child(3n) {
     border-right: none;
+  }
+
+  .people-section {
+    margin-top: 30px;
   }
 
   .person-layout {
@@ -2696,6 +2703,11 @@ code {
     position: fixed;
     inset: 0;
     z-index: 85;
+  }
+
+  .page-head {
+    padding-bottom: 30px;
+    margin-bottom: 30px;
   }
 
   .drawer-backdrop {
@@ -2781,10 +2793,6 @@ code {
     background: var(--accent);
   }
 
-  .site-footer {
-    padding-bottom: 76px;
-  }
-
   .relation-tree {
     padding: 18px 14px 14px;
   }
@@ -2824,11 +2832,19 @@ code {
     border-right: none;
     border-bottom: none;
   }
+
+  .about-foot {
+    margin: 30px 0 0;
+  }
 }
 
 @media (max-width: 620px) {
   .site-main {
-    padding: 24px 16px 48px;
+    padding: 24px 16px;
+  }
+
+  .site-footer {
+    padding: 24px 16px 68px;
   }
 
   .header-inner {
@@ -2896,6 +2912,15 @@ code {
     font-size: 21px;
   }
 
+  .page-head {
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+  }
+
+  .people-section {
+    margin-top: 24px;
+  }
+
   .page-title {
     font-size: clamp(32px, 9vw, 42px);
   }
@@ -2920,17 +2945,9 @@ code {
     grid-template-columns: 1fr;
   }
 
-  .filterbar {
-    padding-bottom: 16px;
-  }
-
   .chip {
     font-size: 11.5px;
     padding: 3px 9px;
-  }
-
-  .timeline-chart {
-    padding: 10px 8px 8px;
   }
 
   .chart-head {
@@ -2983,6 +3000,10 @@ code {
   .toc-fab {
     bottom: 76px;
     right: 14px;
+  }
+
+  .about-foot {
+    margin: 24px 0 0;
   }
 }
 
