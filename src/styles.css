@@ -1512,7 +1512,6 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -2171,6 +2170,7 @@ code {
   max-height: 310px;
   overflow-y: auto;
   padding-right: 4px;
+  margin-top: 14px;
 }
 
 .picker-empty {
@@ -2939,6 +2939,10 @@ code {
 
   .section-title {
     font-size: 24px;
+  }  
+  
+  .timeline-chart {
+    padding: 10px 8px 8px;
   }
 
   .card-grid {
