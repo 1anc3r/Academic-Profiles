@@ -1847,11 +1847,19 @@ code {
 }
 
 .panel-details summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   cursor: pointer;
   font-size: 12.5px;
   color: var(--ink-soft);
   letter-spacing: 0.02em;
   list-style: none;
+}
+
+.panel-details summary .legend-swatch {
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 .panel-details summary::-webkit-details-marker {
@@ -1860,7 +1868,7 @@ code {
 
 .panel-details summary::after {
   content: "+";
-  float: right;
+  margin-left: auto;
   color: var(--muted);
 }
 

@@ -272,7 +272,9 @@ export function RelationsPage(): JSX.Element {
                   <details key={key} className="panel-details" open>
                     <summary>
                       <span className="legend-swatch" style={{ background: meta.color }} aria-hidden="true" />
-                      {meta.label}（{list.length + external.length}）
+                      <span>
+                        {meta.label}（{list.length + external.length}）
+                      </span>
                     </summary>
                     <ul className="relation-list">
                       {list.map((rel) => {
