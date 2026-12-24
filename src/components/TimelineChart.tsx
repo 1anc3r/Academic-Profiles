@@ -40,6 +40,12 @@ const FIT: [number, number] = [
   Math.min(DATA_MAX, site.stats.yearMax + 14),
 ];
 
+/** 给定结果集时，让首屏的人物窗口（最多十行）落在生年排序的正中间。 */
+function centeredFirstRow(total: number): number {
+  const rows = Math.min(VISIBLE_ROWS, Math.max(1, total));
+  return Math.max(0, Math.floor((total - rows) / 2));
+}
+
 const CJK = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef·]/;
 
 /** 粗略估算文本宽度：全角字按一个字号宽，其余按 0.55 个字宽 */
@@ -153,7 +159,7 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
   const scrubW = useWidth(scrubRef, 720);
   const clipId = `tl-plot-${useId().replace(/:/g, "")}`;
   const [domain, setDomain] = useState<[number, number]>(() => clampDomain(FIT[0], FIT[1]));
-  const [firstRow, setFirstRow] = useState(0);
+  const [firstRow, setFirstRow] = useState(() => centeredFirstRow(people.length));
 
   const rowCount = Math.min(VISIBLE_ROWS, Math.max(1, people.length));
   const rowsHeight = rowCount * ROW_H;
@@ -198,8 +204,9 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
     [domain, plotW],
   );
 
-  const railDragging = useRef(false);
-  const domainFromPerson = useRef(false);
+  /** 仅当结果集的人物序列实际改变时才重新居中，避免后台检索就绪等重渲染重置用户已翻到的位置。 */
+  const peopleKey = people.map((person) => person.slug).join("|");
+  const syncedPeopleKey = useRef(peopleKey);
   const railDrag = useRef<{ startY: number; startRow: number } | null>(null);
   const scrubDrag = useRef<{ mode: "pan" | "left" | "right"; startX: number; startDomain: [number, number] } | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -245,7 +252,8 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
     setDomain(next);
   }, []);
 
-  /** 把时间视野移到某位人物活跃的年代（纵向滑块拖动时调用） */
+  /** 把时间视野移到某位人物活跃的年代（纵向滑块拖动时调用）。
+      这是人物滑块 → 时间视野的单向联动；时间视野的拖动、缩放和复位都不回写人物窗口。 */
   const focusPersonAt = useCallback(
     (row: number): void => {
       const list = rowsRef.current;
@@ -255,7 +263,6 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
       const next = clampDomain(info.start - 8, info.end + 8);
       const [a, b] = domainRef.current;
       if (next[0] === a && next[1] === b) return;
-      domainFromPerson.current = true; // 联动 B 触发的视野变化，不再反过来推动人物窗口
       applyDomainNow(next);
     },
     [applyDomainNow],
@@ -306,21 +313,19 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
     applyDomainNow(zoomedDomain(factor, anchorYear, domainRef.current));
   }
 
-  /* 时间视野变动时，让人物窗口跟到「该时期活动的人」———— 这是两个滑块的联动 A */
+  /* 搜索或筛选得到新的人物序列时，从该结果集的中间开始展示。 */
   useEffect(() => {
-    if (rowsRef.current.length === 0 || railDragging.current) return;
-    if (domainFromPerson.current) {
-      domainFromPerson.current = false;
-      return;
-    }
-    const target = rowsRef.current.findIndex((info) => info.start <= domain[1] && info.end >= domain[0]);
-    if (target < 0) return;
-    setFirstRow((current) => {
-      if (target >= current && target < current + rowCount) return current;
-      const next = Math.min(maxFirst, Math.max(0, target - Math.floor(rowCount / 3)));
-      return next === current ? current : next;
-    });
-  }, [domain, rows, maxFirst, rowCount]);
+    if (syncedPeopleKey.current === peopleKey) return;
+    syncedPeopleKey.current = peopleKey;
+    setFirstRow(centeredFirstRow(people.length));
+  }, [peopleKey, people.length]);
+
+  /** 复位时间轴时也恢复默认的居中人物窗口，但不改变单向联动的规则。 */
+  function resetTimeline(): void {
+    const next = clampDomain(FIT[0], FIT[1]);
+    setFirstRow(centeredFirstRow(people.length));
+    applyDomainNow(next);
+  }
 
   useEffect(() => {
     setFirstRow((current) => Math.max(0, Math.min(current, maxFirst)));
@@ -462,7 +467,6 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
       setFirstRow(row);
       focusPersonAt(row);
     }
-    railDragging.current = true;
     railDrag.current = { startY: event.clientY, startRow: row };
   }
 
@@ -481,7 +485,6 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
   function onRailUp(event: ReactPointerEvent<HTMLDivElement>): void {
     railDrag.current = null;
     flushNow();
-    railDragging.current = false;
     event.currentTarget.releasePointerCapture?.(event.pointerId);
   }
 
@@ -563,7 +566,7 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
       applyDomainNow(clampDomain(a + shift, b + shift));
     } else if (event.key === "Home") {
       event.preventDefault();
-      applyDomainNow(clampDomain(FIT[0], FIT[1]));
+      resetTimeline();
     }
   }
 
@@ -674,7 +677,7 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
           >
             －
           </button>
-          <button type="button" onClick={() => applyDomainNow(clampDomain(FIT[0], FIT[1]))}>
+          <button type="button" onClick={resetTimeline}>
             复位
           </button>
         </div>
