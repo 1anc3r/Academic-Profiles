@@ -24,12 +24,36 @@ import type { PersonDetails, RelationType } from "../types";
 
 const RELATION_TYPES: RelationType[] = ["origin", "influence", "collaboration", "competition"];
 
-const TYPE_META: Record<RelationType, { label: string; color: string; legend: string }> = {
-  origin: { label: "渊源", color: "#7a6a4f", legend: "师承、渊源，单向箭头实线" },
-  influence: { label: "影响", color: "#7a6a4f", legend: "传播、影响，单向箭头实线" },
-  collaboration: { label: "合作", color: "#3e6f96", legend: "同一议程上的并肩合作，双向箭头虚线" },
-  competition: { label: "竞争", color: "#a1483f", legend: "同一问题上的竞争性答案，双向箭头点线" },
-};
+/** 筛选与图例按三组呈现：渊源、影响共用同一套单向箭头样式，合并为一组。 */
+const RELATION_GROUPS: {
+  key: string;
+  types: RelationType[];
+  label: string;
+  color: string;
+  legend: string;
+}[] = [
+  {
+    key: "origin-influence",
+    types: ["origin", "influence"],
+    label: "渊源/影响",
+    color: "#7a6a4f",
+    legend: "思想传承发展，单向箭头实线",
+  },
+  {
+    key: "collaboration",
+    types: ["collaboration"],
+    label: "合作",
+    color: "#3e6f96",
+    legend: "同一议程上的并肩合作，双向箭头虚线",
+  },
+  {
+    key: "competition",
+    types: ["competition"],
+    label: "竞争",
+    color: "#a1483f",
+    legend: "同一问题上的竞争性答案，双向箭头点线",
+  },
+];
 
 function norm(value: string): string {
   return value.toLowerCase().replace(/\s+/g, "");
@@ -69,7 +93,7 @@ export function RelationsPage(): JSX.Element {
   /* 当前筛选范围内（不看类型开关）的边，用于关系类型 chip 的计数 */
   const scopedEdges = useMemo(() => site.edges.filter((e) => slugs.has(e.source) && slugs.has(e.target)), [slugs]);
   const mergedScoped = useMemo(() => mergePairEdges(scopedEdges), [scopedEdges]);
-  /* 先按类型开关过滤再合并：关掉「影响」后，同一对人物可由「渊源」顶上 */
+  /* 先按分组开关展开成原始类型再筛选，最后仍按原始优先级为每对人物保留一条代表边。 */
   const edges = useMemo(
     () => mergePairEdges(scopedEdges.filter((e) => types.has(e.type))),
     [scopedEdges, types],
@@ -175,31 +199,31 @@ export function RelationsPage(): JSX.Element {
 
       <div className="filter-row relation-filter" role="group" aria-label="关系类型筛选">
         <span className="filter-label">关系</span>
-        {RELATION_TYPES.map((t) => {
-          const meta = TYPE_META[t];
-          const on = types.has(t);
+        {RELATION_GROUPS.map((groupMeta) => {
+          const on = groupMeta.types.every((t) => types.has(t));
+          const count = groupMeta.types.reduce((sum, t) => sum + typeCounts[t], 0);
           return (
             <button
-              key={t}
+              key={groupMeta.key}
               type="button"
               className={on ? "chip is-active" : "chip"}
               aria-pressed={on}
               onClick={() => {
                 setTypes((prev) => {
                   const next = new Set(prev);
-                  if (next.has(t)) {
-                    if (next.size === 1) return prev;
-                    next.delete(t);
+                  if (on) {
+                    for (const t of groupMeta.types) next.delete(t);
+                    if (next.size === 0) return prev;
                   } else {
-                    next.add(t);
+                    for (const t of groupMeta.types) next.add(t);
                   }
                   return next;
                 });
               }}
             >
-              <span className="legend-swatch" style={{ background: meta.color }} aria-hidden="true" />
-              {meta.label}
-              <span className="chip-count">{typeCounts[t]}</span>
+              <span className="legend-swatch" style={{ background: groupMeta.color }} aria-hidden="true" />
+              {groupMeta.label}
+              <span className="chip-count">{count}</span>
             </button>
           );
         })}
@@ -316,21 +340,21 @@ export function RelationsPage(): JSX.Element {
               <p>
                 每一节点是一位学术人物：节点颜色表示所属流派，节点大小表示其关系数多少。点选左侧人名或节点，右侧显示其摘要、学术脉络，并可打开完整档案。
               </p>
-              <h3 className="panel-sub">四种连线</h3>
+              <h3 className="panel-sub">三种连线</h3>
               <ul className="type-legend">
-                {RELATION_TYPES.map((t) => (
-                  <li key={t}>
-                    <span className="legend-swatch" style={{ background: TYPE_META[t].color }} aria-hidden="true" />
+                {RELATION_GROUPS.map((groupMeta) => (
+                  <li key={groupMeta.key}>
+                    <span className="legend-swatch" style={{ background: groupMeta.color }} aria-hidden="true" />
                     <span>
-                      <strong>{TYPE_META[t].label}</strong>
-                      <span className="soft"> · {TYPE_META[t].legend}</span>
+                      <strong>{groupMeta.label}</strong>
+                      <span className="soft"> · {groupMeta.legend}</span>
                     </span>
                   </li>
                 ))}
               </ul>
               <p className="panel-foot">
                 当前显示 {people.length} 人 · {pairCount} 组关系。
-                同一对人物只画一条边，按渊源、影响、合作、竞争的顺序取其一，渊源与影响差异不大，关注渊源更有助于追溯思想传播。「库外」人物不计入关系数，点击跳转必应搜索，不画连线。
+                同一对人物只画一条边，按渊源/影响、合作、竞争的顺序取其一，渊源/影响中优先取渊源，渊源与影响差异不大，关注渊源更有助于追溯思想传播。「库外」人物不计入关系数，点击跳转必应搜索，不画连线。
               </p>
             </div>
           )}

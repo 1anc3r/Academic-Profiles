@@ -6,8 +6,8 @@ import type { Point } from "../lib/graph";
 import type { Edge, PersonIndex, RelationType } from "../types";
 
 const EDGE_STYLE: Record<RelationType, { label: string; color: string; dash?: string; both: boolean }> = {
-  origin: { label: "渊源", color: "#7a6a4f", both: false },
-  influence: { label: "影响", color: "#7a6a4f", both: false },
+  origin: { label: "渊源/影响", color: "#7a6a4f", both: false },
+  influence: { label: "渊源/影响", color: "#7a6a4f", both: false },
   collaboration: { label: "合作", color: "#3e6f96", dash: "6 5", both: true },
   competition: { label: "竞争", color: "#a1483f", dash: "1.5 4", both: true },
 };
@@ -519,7 +519,7 @@ export function ForceGraph({ people, edges, selected, onSelect }: Props): JSX.El
         {!selected && (
           <div className="graph-legend">
             <span className="graph-legend-title">关系类型</span>
-            <span><i className="lg-line solid" style={{ background: "#7a6a4f" }} />渊源、影响（单向，颜色随源流派）</span>
+            <span><i className="lg-line solid" style={{ background: "#7a6a4f" }} />渊源/影响（单向，颜色随源流派）</span>
             <span><i className="lg-line dashed" style={{ borderColor: "#3e6f96" }} />合作（双向，蓝色虚线）</span>
             <span><i className="lg-line dotted" style={{ borderColor: "#a1483f" }} />竞争（双向，红色点线）</span>
             <span className="graph-legend-note">节点颜色 = 流派 · 节点大小 = 关系数</span>
