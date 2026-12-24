@@ -651,36 +651,33 @@ export function TimelineChart({ people, selected, onSelect }: Props): JSX.Elemen
 
   return (
     <div className="timeline-chart" ref={boxRef}>
-      <div className="chart-toolbar">
-        <div className="chart-head">
-          <span className="chart-hint">
-            <span className="hint-wide">
-              光标拖动平移 · 滚轮缩放 · 点击查看详情
-            </span>
-            <span className="hint-touch">
-              双指拖动平移 · 双指缩放 · 点击查看详情
-            </span>
-          </span>
-        </div>
-        <div className="chart-buttons">
-          <button
-            type="button"
-            onClick={() => zoomAt(0.8, (domainRef.current[0] + domainRef.current[1]) / 2)}
-            aria-label="放大时间轴"
-          >
-            ＋
-          </button>
-          <button
-            type="button"
-            onClick={() => zoomAt(1.25, (domainRef.current[0] + domainRef.current[1]) / 2)}
-            aria-label="缩小时间轴"
-          >
-            －
-          </button>
-          <button type="button" onClick={resetTimeline}>
-            复位
-          </button>
-        </div>
+      {/* 与关系网一致：提示和按钮各自绝对定位，互不挤压 */}
+      <div className="chart-hint">
+        <span className="hint-wide">
+          光标拖动平移 · 滚轮缩放 · 点击查看详情
+        </span>
+        <span className="hint-touch">
+          双指拖动平移 · 双指缩放 · 点击查看详情
+        </span>
+      </div>
+      <div className="chart-buttons chart-toolbar">
+        <button
+          type="button"
+          onClick={() => zoomAt(0.8, (domainRef.current[0] + domainRef.current[1]) / 2)}
+          aria-label="放大时间轴"
+        >
+          ＋
+        </button>
+        <button
+          type="button"
+          onClick={() => zoomAt(1.25, (domainRef.current[0] + domainRef.current[1]) / 2)}
+          aria-label="缩小时间轴"
+        >
+          －
+        </button>
+        <button type="button" onClick={resetTimeline}>
+          复位
+        </button>
       </div>
 
       <div className="tl-stage">
