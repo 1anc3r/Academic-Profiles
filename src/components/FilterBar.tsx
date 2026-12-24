@@ -193,7 +193,7 @@ function FilterRow({ label, options, compact }: FilterRowProps): JSX.Element {
     <div
       className={`filter-row${compact ? " is-compact" : ""}${compact && expanded ? " is-expanded" : ""}`}
     >
-      <span className="filter-label"><strong>{label}</strong></span>
+      <span className="filter-label">{label}</span>
       <div className="filter-items" ref={listRef} role="group" aria-label={`${label}筛选`}>
         {visible.map((option) => (
           <button
