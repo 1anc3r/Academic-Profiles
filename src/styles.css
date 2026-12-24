@@ -1960,6 +1960,15 @@ code {
   margin-bottom: 18px;
 }
 
+/* 关系筛选项用连线色标识文字，不再在按钮内重复放小圆点。 */
+.relation-filter .chip {
+  color: var(--chip);
+}
+
+[data-theme="dark"] .relation-filter .chip {
+  color: color-mix(in srgb, var(--chip) 70%, var(--ink));
+}
+
 .net-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.7fr);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { JSX } from "react";
+import type { CSSProperties, JSX } from "react";
 import { ForceGraph } from "../components/ForceGraph";
 import { FilterBar } from "../components/FilterBar";
 import { PeopleSearch } from "../components/PeopleSearch";
@@ -207,6 +207,7 @@ export function RelationsPage(): JSX.Element {
               key={groupMeta.key}
               type="button"
               className={on ? "chip is-active" : "chip"}
+              style={{ "--chip": groupMeta.color } as CSSProperties}
               aria-pressed={on}
               onClick={() => {
                 setTypes((prev) => {
@@ -221,7 +222,6 @@ export function RelationsPage(): JSX.Element {
                 });
               }}
             >
-              <span className="legend-swatch" style={{ background: groupMeta.color }} aria-hidden="true" />
               {groupMeta.label}
               <span className="chip-count">{count}</span>
             </button>
