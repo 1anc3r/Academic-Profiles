@@ -2,7 +2,8 @@
   "site": {
     "title": "学术人物志",
     "titleEn": "ACADEMIC PROFILES",
-    "discipline": "PUBLIC ADMINISTRATION",
+    "discipline": "公共管理学",
+    "disciplineEn": "PUBLIC ADMINISTRATION",
     "tagline": "将学术人物的生平、著作与关系，编成一张可以检索、可以对照、可以沿时间轴与关系网浏览的知识地图。",
     "description": "将学术人物的生平、著作与关系，编成一张可以检索、可以对照、可以沿时间轴与关系网浏览的知识地图。"
   },

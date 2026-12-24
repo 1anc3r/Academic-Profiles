@@ -111,7 +111,7 @@ export function TimelinePage(): JSX.Element {
   return (
     <div className="timeline-page">
       <header className="page-head">
-        <p className="eyebrow">TIMELINE · {site.site.discipline}</p>
+        <p className="eyebrow">{site.site.disciplineEn} · TIMELINE</p>
         <h1 className="page-title">时间轴</h1>
         <p className="page-lead">
           以时间维度查看学术人物，根据历史坐标理解思想演变。

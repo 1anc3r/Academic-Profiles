@@ -154,7 +154,7 @@ export function RelationsPage(): JSX.Element {
   return (
     <div className="relations-page">
       <header className="page-head">
-        <p className="eyebrow">RELATIONS · {site.site.discipline}</p>
+        <p className="eyebrow">{site.site.disciplineEn} · RELATIONS</p>
         <h1 className="page-title">关系网</h1>
         <p className="page-lead">
           在关系网中查看学术人物，根据人物关系追溯思想传播。

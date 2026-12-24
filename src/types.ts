@@ -185,6 +185,7 @@ export interface Site {
     title: string;
     titleEn: string;
     discipline: string;
+    disciplineEn: string;
     tagline: string;
     description: string;
   };

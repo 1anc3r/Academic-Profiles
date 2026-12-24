@@ -5,11 +5,11 @@ export function AboutPage(): JSX.Element {
   return (
     <div className="about-page">
       <header className="page-head">
-        <p className="eyebrow">ABOUT</p>
+        <p className="eyebrow">{site.site.disciplineEn} · ABOUT</p>
         <h1 className="page-title">关于</h1>
         <p className="page-lead">
-          {site.site.title}是一个只读的静态知识网站：将{" "}{site.site.discipline}{" "}
-          {site.stats.persons} 位学术人物的生平、著作与关系，编成一张可以检索、可以对照、可以沿时间轴与关系网浏览的知识地图。
+          {site.site.title}是一个只读的静态知识网站：
+          将 <strong>{site.site.discipline}</strong> {site.stats.persons} 位学术人物的生平、著作与关系，编成一张可以检索、可以对照、可以沿时间轴与关系网浏览的知识地图。
         </p>
       </header>
 

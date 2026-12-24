@@ -256,9 +256,11 @@ code {
   height: 1em;
   fill: none;
   stroke: currentColor;
+  color: var(--muted);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+  flex-shrink: 0;
 }
 
 .link-btn {
@@ -369,7 +371,7 @@ code {
   color: var(--muted);
   font-size: 12.5px;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color 0.15s;
 }
 
 .search-button svg {
@@ -431,7 +433,7 @@ code {
 .eyebrow {
   margin: 0 0 18px;
   font-size: 10.5px;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--accent);
   font-weight: 600;
@@ -545,7 +547,7 @@ code {
   border-color: var(--accent);
 }
 
-.people-search-icon {
+.search-icon {
   width: 16px;
   height: 16px;
   flex-shrink: 0;

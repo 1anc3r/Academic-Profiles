@@ -10,7 +10,7 @@ interface Props {
 export function PeopleSearch({ value, onChange, shown, total }: Props): JSX.Element {
   return (
     <div className="people-search">
-      <svg className="people-search-icon" viewBox="0 0 20 20" aria-hidden="true">
+      <svg className="search-icon" viewBox="0 0 20 20" aria-hidden="true">
         <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
         <path d="M12.5 12.5 17 17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       </svg>

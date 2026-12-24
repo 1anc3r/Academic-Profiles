@@ -46,10 +46,12 @@ export function HomePage(): JSX.Element {
     <div className="home">
       <section className="hero">
         <p className="eyebrow">
-          {site.site.titleEn} · {site.site.discipline}
+          {site.site.disciplineEn} · {site.site.titleEn}
         </p>
         <h1 className="hero-title">{site.site.title}</h1>
-        <p className="hero-lead">{site.site.description}</p>
+        <p className="hero-lead">
+          将 <strong>{site.site.discipline}</strong> {site.stats.persons} 位学术人物的生平、著作与关系，编成一张可以检索、可以对照、可以沿时间轴与关系网浏览的知识地图。
+        </p>
         <dl className="stats">
           <div className="stat">
             <dt>人物</dt>

@@ -189,7 +189,7 @@ export function ComparePage({ ids }: { ids: string[] }): JSX.Element {
   return (
     <div className="compare-page">
       <header className="page-head">
-        <p className="eyebrow">COMPARE · {site.site.discipline}</p>
+        <p className="eyebrow">{site.site.disciplineEn} · COMPARE</p>
         <h1 className="page-title">对照</h1>
         <p className="page-lead">
           把两到三位学术人物并排放在同一张表里对照。
