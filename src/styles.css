@@ -1402,7 +1402,9 @@ code {
   color: var(--accent);
 }
 
-.rt-hint {
+.person-body .rt-hint,
+.relation-tree .rt-hint,
+p.rt-hint {
   margin: 18px 0 0;
   font-size: 11px;
   color: var(--muted);
