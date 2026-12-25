@@ -10,6 +10,7 @@
     "content": "node scripts/build-content.mjs",
     "build:content": "node scripts/build-content.mjs",
     "check": "node scripts/build-content.mjs && node scripts/check-content.mjs",
+    "shot": "node scripts/screenshot.mjs",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview"
   },

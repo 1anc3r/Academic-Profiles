@@ -158,10 +158,10 @@ const SHOTS = [
     file: 'timeline-selected.png',
     route: '/timeline',
     ready: '.timeline-page .timeline-svg',
-    title: '时间轴（选中托马斯·孟：高亮与右侧人物面板）',
+    title: '时间轴（选中人物：高亮与右侧人物面板）',
     prepare: async (p) => {
       await p.scrollToSelector('.timeline-layout', { offset: 82 });
-      await p.click('text.tl-name[data-row="2"]');
+      await p.click('text.tl-name[data-row="50"]');
       await p.waitFor(`Boolean(document.querySelector('.timeline-panel .panel-person .panel-details'))`, {
         label: '时间轴选中态面板',
       });
