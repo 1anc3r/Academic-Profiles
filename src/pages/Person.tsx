@@ -260,9 +260,6 @@ export function PersonPage({ person, q }: { person: PersonIndex; q: string | nul
                 <SectionTitle id="sec-relations" eyebrow="05">
                   学术<span className="soft">脉络与关系</span>
                 </SectionTitle>
-                <p className="section-hint">
-                  仅呈现档案库内的关联；上为渊源、下为影响、左为合作、右为竞争。点击“展开”查看说明并可跳转。
-                </p>
                 <RelationTree person={full} />
 
                 {relations?.subs.map((sub) => (
