@@ -6,9 +6,34 @@
 - **无后端、无账号、无追踪**：轻量索引、关系边、生卒年在构建时生成并内联；正文、时间轴、检索语料拆为静态 JSON 按需加载。运行时不收集访问数据。
 - **原文不动**：构建脚本只读 `content/*.md`，转为结构化 JSON；部署不暴露档案原件。
 
-## 页面
+## 快速开始
 
-当前运行示例收录**公共管理领域 100 位人物、15 个流派、9 个学术时期、409 组库内关系，正文合计 548,340 字**；兼容**其他学科**，按「[新增一位人物](#新增一位人物)」操作。关系口径见[下文](#关系口径)。
+```bash
+pnpm install
+pnpm dev        # 编译内容并启动 http://localhost:5173
+pnpm build      # 编译内容 + 结构校验 + tsc + vite build → dist/
+pnpm preview    # 预览 dist/
+```
+
+`pnpm build` 依次执行：
+
+1. `scripts/build-content.mjs`：将 `content/config.md` 映射同步到 `src/site.config.json`，解析档案生成全量数据 `src/generated/site.json`、轻量索引 `src/generated/index.json` 及 `public/data/` 按需数据；
+2. `scripts/check-content.mjs`：校验五段齐全、表格列数一致、无残留标记、关系端点存在、代表著作可匹配，不通过即失败；
+3. `tsc --noEmit` 与 `vite build`：打包入口（内联轻量索引）与 CSS，`public/` 原样复制到 `dist/`。
+
+构建产物：
+
+| 文件 | 内容 | 体积（约） |
+| --- | --- | --- |
+| `src/generated/site.json` | 全量数据，仅供脚本与校验，不进前端 | 7.5 MB |
+| `src/generated/index.json` | 人物、流派、时期、关系边、统计、`dataVersion`，随入口内联 | 247 KB / 58 KB gzip |
+| `public/data/p/<slug>.json` ×100 | 单人正文 | 23–75 KB（中位 38 KB）/ 5–25 KB gzip（中位约 10 KB） |
+| `public/data/timeline.json` | 时间轴紧凑著作数据 | 54 KB / 20 KB gzip |
+| `public/data/search.json` | 紧凑检索语料，运行时重建索引 | 74 KB / 27 KB gzip |
+
+## 功能
+
+当前运行示例收录**公共管理领域 100 位人物、15 个流派、9 个学术时期、409 组库内关系，正文合计 548,340 字**；兼容**其他学科**，按「[新增一位人物](#新增一位人物)」操作。「[关系口径](#关系口径)」见下文。
 
 ### 首页
 
@@ -54,8 +79,8 @@
 
 ### 对照表
 
-![对照表](docs/screenshots/compare.png)
 ![人物选择器](docs/screenshots/compare-picker.png)
+![对照表](docs/screenshots/compare.png)
 
 - 可选 2–3 人，URL 形如 `#/compare?ids=herbert-simon,charles-lindblom,max-weber`，可分享收藏。
 - 对比一句话定位、历史坐标、核心问题、核心贡献、学术思想、代表著作、学术脉络（含库外人物）。
@@ -86,7 +111,7 @@
 
 - **深色主题**：页头月亮/太阳按钮切换；首次访问跟随系统 `prefers-color-scheme`，选择存于 `localStorage`（`ap-theme`）。
 
-![移动端首页](docs/screenshots/mobile-home.png)
+<img src="docs/screenshots/mobile-home.png" width="320" alt="移动端首页（390×844，2x 像素比）：顶部品牌、搜索与主题按钮，主视觉、数据统计、筛选与底部五个标签" />
 
 - **移动端**：顶部仅保留品牌、搜索、主题按钮，主导航收为底部「人物/时间轴/关系网/对照/关于」五个标签；统计、筛选与卡片自动适配窄屏。
 
@@ -131,32 +156,6 @@
 ```
 
 已填拼音原样保留，便于修正多音字；修改中文名后将该字段清空为 `{ "full": "", "initials": "" }` 再构建即可重算；姓名无汉字或结果为空时校验提示。
-
-
-## 快速开始
-
-```bash
-pnpm install
-pnpm dev        # 编译内容并启动 http://localhost:5173
-pnpm build      # 编译内容 + 结构校验 + tsc + vite build → dist/
-pnpm preview    # 预览 dist/
-```
-
-`pnpm build` 依次执行：
-
-1. `scripts/build-content.mjs`：将 `content/config.md` 映射同步到 `src/site.config.json`，解析档案生成全量数据 `src/generated/site.json`、轻量索引 `src/generated/index.json` 及 `public/data/` 按需数据；
-2. `scripts/check-content.mjs`：校验五段齐全、表格列数一致、无残留标记、关系端点存在、代表著作可匹配，不通过即失败；
-3. `tsc --noEmit` 与 `vite build`：打包入口（内联轻量索引）与 CSS，`public/` 原样复制到 `dist/`。
-
-构建产物：
-
-| 文件 | 内容 | 体积（约） |
-| --- | --- | --- |
-| `src/generated/site.json` | 全量数据，仅供脚本与校验，不进前端 | 7.5 MB |
-| `src/generated/index.json` | 人物、流派、时期、关系边、统计、`dataVersion`，随入口内联 | 247 KB / 58 KB gzip |
-| `public/data/p/<slug>.json` ×100 | 单人正文 | 23–75 KB（中位 38 KB）/ 5–25 KB gzip（中位约 10 KB） |
-| `public/data/timeline.json` | 时间轴紧凑著作数据 | 54 KB / 20 KB gzip |
-| `public/data/search.json` | 紧凑检索语料，运行时重建索引 | 74 KB / 27 KB gzip |
 
 ## 目录
 
