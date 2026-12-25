@@ -1883,8 +1883,6 @@ p.rt-hint {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 320px;
-  overflow-y: auto;
 }
 
 .mini-row {
